@@ -1,3 +1,12 @@
+## [8.8.11](https://github.com/BigWaspBackup/BashLib/compare/v8.8.10...v8.8.11) (2026-11-29)
+
+
+### Bug Fixes
+
+* Farm run fixes for finding lep ([5dd23fd](https://github.com/BigWaspBackup/BashLib/commit/5dd23fd86b349bec9b733c6b232abb3f76929c1c))
+
+
+
 ## [8.8.10](https://github.com/BigWaspBackup/BashLib/compare/v8.8.9...v8.8.10) (2026-11-28)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Added support for hardcore worlds, default filtering now removes hardcore worlds. ([c063c2f](https://github.com/BigWaspBackup/BashLib/commit/c063c2f5cff27d728913d97bed2fa3120678870d))
-
-
-
-## [8.8.6](https://github.com/BigWaspBackup/BashLib/compare/v8.8.5...v8.8.6) (2026-11-04)
-
-
-### Bug Fixes
-
-* Config tweaks ([6f25a52](https://github.com/BigWaspBackup/BashLib/commit/6f25a521305d4e8364267f197477431e2c60fa0e))
 
 
 
