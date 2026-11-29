@@ -1007,15 +1007,16 @@ end;
 function TSettingsHandler.HasBashPluginsEnabled(configContent: String): Boolean;
 ```
 Returns True when a profile properties file has the plugins the B.A.S.H
-Launcher enables: Woodcutting, Fishing, Vale Totems (Totem Fletching), and
-Agility.
+Launcher enables: Woodcutting, Fishing, Vale Totems (Totem Fletching),
+Agility, and Mining.
 *)
 function TSettingsHandler.HasBashPluginsEnabled(configContent: String): Boolean;
 begin
   Result := (Pos('runelite.woodcuttingplugin=true', configContent) > 0) and
             (Pos('runelite.fishingplugin=true', configContent) > 0) and
             (Pos('runelite.totemfletchingplugin=true', configContent) > 0) and
-            (Pos('runelite.agilityplugin=true', configContent) > 0);
+            (Pos('runelite.agilityplugin=true', configContent) > 0) and
+            (Pos('runelite.miningplugin=true', configContent) > 0);
 end;
 
 (*
@@ -1024,8 +1025,8 @@ end;
 function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
 ```
 Returns True when a BASH launcher RuneLite profile is installed (8 or 10
-character name) and that profile has Woodcutting, Fishing, Vale Totems, and
-Agility enabled. Does not require the profile to be the currently active one.
+character name) and that profile has Woodcutting, Fishing, Vale Totems,
+Agility, and Mining enabled. Does not require the profile to be the currently active one.
 *)
 function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
 var

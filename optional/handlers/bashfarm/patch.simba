@@ -1504,6 +1504,8 @@ begin
 
   if not Self.EnsureHarvestSpace() then
   begin
+    if Self.Skip then
+      Exit(False);
     WriteLn('[BASHFarm] Harvest: cannot pick, inventory still full at ', Self.Data.Name);
     Exit(Self.PostNotePatchCheck());
   end;
@@ -1606,6 +1608,8 @@ begin
   begin
     if not Self.EnsureHarvestSpace() then
     begin
+      if Self.Skip then
+        Exit(False);
       WriteLn('[BASHFarm] Harvest: invent full before pick at ', Self.Data.Name);
       Exit(Self.PostNotePatchCheck());
     end;
@@ -1665,6 +1669,8 @@ begin
 
   while not timeout.IsFinished() do
   begin
+    if Self.Skip then
+      Exit(False);
     if Self.BailIfCombatHpDropped() then
       Exit(False);
 
@@ -3158,9 +3164,8 @@ end;
 
 function TBASHFarmPatch.FindLeprechaun(out lepPoints: TPointArray): Boolean;
 var
-  filterPt, me, lep: TPoint;
+  me, lep: TPoint;
   tpa: TPointArray;
-  atpa: T2DPointArray;
   attempt: Int32;
   dist: Double;
   playerBox: TBox;
@@ -3173,25 +3178,34 @@ var
   end;
 
   function TryColor(): Boolean;
+  var
+    cuboid: TCuboidEx;
+    findBox: TBox;
+    mm: TPoint;
   begin
     Result := False;
     SetLength(lepPoints, 0);
-    filterPt := Map.GetTileMS(Self.Data.LeprechaunCoords).Mean;
 
-    if SRL.FindColors(tpa, Self.Data.LeprechaunColor, MainScreen.Bounds) < 5 then
+    // 4 walker units = 1 game tile. Search only that tile's cuboid.
+    mm := Map.Walker.PointToMM(me, lep, Minimap.GetCompassAngle(False));
+    if not mm.InRange(Minimap.Center, 90) then
       Exit;
 
-    atpa := tpa.Cluster(1);
-    if Length(atpa) = 0 then
+    cuboid := Minimap.GetCuboidMS(mm, [2, 2, 8]);
+    findBox := cuboid.Bounds();
+    findBox.LimitTo(MainScreen.Bounds);
+    if (findBox.X2 <= findBox.X1) or (findBox.Y2 <= findBox.Y1) then
       Exit;
 
-    if filterPt in MainScreen.Bounds then
-      atpa.SortFrom(filterPt)
-    else
-      atpa.SortBySize();
+    if SRL.FindColors(tpa, Self.Data.LeprechaunColor, findBox) < 5 then
+      Exit;
+
+    tpa := cuboid.Filter(tpa);
+    if Length(tpa) < 5 then
+      Exit;
 
     SetLength(lepPoints, 1);
-    lepPoints[0] := atpa[0].Mean;
+    lepPoints[0] := tpa.Mean();
     Result := True;
   end;
 
@@ -4209,7 +4223,7 @@ begin
   Result := False;
 end;
 
-procedure TBASHFarmPatch.NoteItems();
+function TBASHFarmPatch.NoteItems(): Boolean;
 var
   slot, i, attempt, qty: Int32;
   item: TRSItem;
@@ -4218,6 +4232,10 @@ var
   tpa: TPointArray;
   noted: Boolean;
 begin
+  Result := False;
+  if Self.Skip then
+    Exit;
+
   Self.DropWeeds();
 
   if Inventory.FindItems(['Cabbage'], slots) then
@@ -4236,18 +4254,20 @@ begin
   end;
 
   if Length(items) < 1 then
-    Exit;
+    Exit(True);
 
   if not Self.AtFarm() then
   begin
     WriteLn('[BASHFarm] NoteItems: not at farm for ', Self.Data.Name, ' - skipping');
-    Exit;
+    Exit(False);
   end;
 
   if not Self.FindLeprechaun(tpa) then
   begin
     WriteLn('[BASHFarm] NoteItems: could not find leprechaun');
-    Exit;
+    if Inventory.IsFull() then
+      Self.SkipPatch('Could not find leprechaun to note items');
+    Exit(False);
   end;
 
   for i := 0 to High(items) do
@@ -4299,13 +4319,20 @@ begin
     if noted then
       BASHFarmAddLoot(items[i], qty)
     else
+    begin
       WriteLn('[BASHFarm] NoteItems: failed to note ', items[i],
               ' after 3 attempts at ', Self.Data.Name);
+      Inventory.SetSelectedSlot(-1);
+      if Inventory.IsFull() then
+        Self.SkipPatch('Could not note ' + ToStr(items[i]));
+      Exit(False);
+    end;
   end;
 
   Inventory.SetSelectedSlot(-1);
   Minimap.WaitPlayerMoving(250, 5000);
   Wait(Random(150, 350));
+  Result := True;
 end;
 
 procedure TBASHFarmPatch.RunPhase(var journal: TBASHFarmJournal; plantPhase: Boolean);
