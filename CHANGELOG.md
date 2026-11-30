@@ -1,3 +1,12 @@
+## [8.8.12](https://github.com/BigWaspBackup/BashLib/compare/v8.8.11...v8.8.12) (2026-11-30)
+
+
+### Bug Fixes
+
+* Improvements to BASH Profile detection, Added stop after timer to all BASH Launcher 2.0 activitys ([6ffe306](https://github.com/BigWaspBackup/BashLib/commit/6ffe30688dfdb9e5ff7a004904c6783e54d20337))
+
+
+
 ## [8.8.11](https://github.com/BigWaspBackup/BashLib/compare/v8.8.10...v8.8.11) (2026-11-29)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixed some broken walker nodes around ardy, Improvements to web walking on all scripts, added support for Imcando hammer for birdhouse runs, Updated AI Chat to support more providers. ([848a665](https://github.com/BigWaspBackup/BashLib/commit/848a6653603098a475b6a3c239b1277869f7406a))
-
-
-
-## [8.8.7](https://github.com/BigWaspBackup/BashLib/compare/v8.8.6...v8.8.7) (2026-11-09)
-
-
-### Bug Fixes
-
-* Added support for hardcore worlds, default filtering now removes hardcore worlds. ([c063c2f](https://github.com/BigWaspBackup/BashLib/commit/c063c2f5cff27d728913d97bed2fa3120678870d))
 
 
 
