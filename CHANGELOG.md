@@ -1,3 +1,12 @@
+## [8.8.13](https://github.com/BigWaspBackup/BashLib/compare/v8.8.12...v8.8.13) (2026-11-30)
+
+
+### Bug Fixes
+
+* Added support for using 1 world only. ([c1cff50](https://github.com/BigWaspBackup/BashLib/commit/c1cff502e22fe9d8044d6e078b1537ab9d621ca8))
+
+
+
 ## [8.8.12](https://github.com/BigWaspBackup/BashLib/compare/v8.8.11...v8.8.12) (2026-11-30)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Improvements to house layout finder, world hopper, support for latest assets, inital nexus support for farm runs ([e909671](https://github.com/BigWaspBackup/BashLib/commit/e90967119d74b5cf4a77665c8bab2dff3f961b31))
-
-
-
-## [8.8.8](https://github.com/BigWaspBackup/BashLib/compare/v8.8.7...v8.8.8) (2026-11-13)
-
-
-### Bug Fixes
-
-* Fixed some broken walker nodes around ardy, Improvements to web walking on all scripts, added support for Imcando hammer for birdhouse runs, Updated AI Chat to support more providers. ([848a665](https://github.com/BigWaspBackup/BashLib/commit/848a6653603098a475b6a3c239b1277869f7406a))
 
 
 
