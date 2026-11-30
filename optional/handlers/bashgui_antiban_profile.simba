@@ -24,6 +24,7 @@ type
     SleepRandomness: Double;
     TasksEnabled: Boolean;
     Tasks: array[0..7] of TBASHAntibanTaskSlot;
+    StopAfterMin: Int32;
   end;
 
 var
@@ -582,6 +583,8 @@ begin
   WLSettings.GetObject('antiban').getJSONObject('tasks').Put('chat', chatOn);
   WLSettings.GetObject('antiban').getJSONObject('tasks').Put('gametabs', tabsOn);
   WLSettings.GetObject('antiban').getJSONObject('tasks').Put('bank', bankOn);
+  BASHAntibanProfile.StopAfterMin := BASHClampInt(
+    StrToIntDef(ReadINI(Self.ProfileSection(), 'StopAfter', BASH_GUI_SETTINGS_FILE), 0), 0, 10000);
 end;
 
 procedure TBASHPremiumGUI.ResetAntibanProfileControls();
@@ -1110,6 +1113,7 @@ begin
   BASHAntibanProfile.SleepLength := lengthHours;
   BASHAntibanProfile.SleepRandomness := BASHClampInt(StrToIntDef(ReadINI(section, 'SleepRandom', BASH_GUI_SETTINGS_FILE), 10), 0, 100) / 100;
   BASHAntibanProfile.TasksEnabled := StrToBoolDef(ReadINI(section, 'TasksEnabled', BASH_GUI_SETTINGS_FILE), True);
+  BASHAntibanProfile.StopAfterMin := BASHClampInt(StrToIntDef(ReadINI(section, 'StopAfter', BASH_GUI_SETTINGS_FILE), 0), 0, 10000);
   for i := 0 to 7 do
   begin
     BASHAntibanProfile.Tasks[i].Enabled := StrToBoolDef(ReadINI(section, 'Task' + IntToStr(i) + 'Enabled', BASH_GUI_SETTINGS_FILE), True);

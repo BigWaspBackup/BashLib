@@ -875,7 +875,7 @@ begin
       end;
 
     Self.FarmWithdrawHelper(seed, seedsNeeded);
-    if BASHFarmCountSeed(seed) <= 0 then
+    if BASHFarmCountSeedUnselected(seed) = 0 then
       Self.DisableSeed(seed, 'none withdrawn');
   end;
 

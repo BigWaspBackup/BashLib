@@ -76,6 +76,7 @@ procedure TAntiban.OnBreakingTask({$H-}task: PBreakTask;{$H+} var countdown: TCo
 var
   str: String;
 begin
+  Self.CheckStopAfter();
   BashReportStatus('On a break');
   if Length(ProgressReport.ProgressArray) < 1 then
     Exit;
@@ -100,6 +101,7 @@ procedure TAntiban.OnSleepingTask({$H-}task: PSleepTask;{$H+} var countdown: TCo
 var
   str: String;
 begin
+  Self.CheckStopAfter();
   BashReportStatus('Sleeping');
   if Length(ProgressReport.ProgressArray) < 1 then
     Exit;
@@ -763,12 +765,16 @@ type
     SleepRandomness: Double;
     TasksEnabled: Boolean;
     Tasks: array[0..7] of TBASHAntibanTaskSlot;
+    StopAfterMin: Int32;
   end;
 
 var
   BASHAntibanProfile: TBASHAntibanProfile;
 {$DEFINE BASH_ANTIBAN_PROFILE}
 {$ENDIF}
+
+var
+  BASHStopAfterBusy: Boolean;
 
 procedure TAntiban.AddProfileTask(index, minutes: Int32; randomness: Double);
 begin
@@ -1184,8 +1190,89 @@ begin
   //override me to add stuff!
 end;
 
+// Logs out and ends the script once runtime reaches the Antiban "Stop after" minutes.
+// 0 means no limit. Runtime includes breaks and sleep.
+procedure TAntiban.CheckStopAfter();
+var
+  minutes: Int32;
+begin
+  minutes := BASHAntibanProfile.StopAfterMin;
+  if (minutes < 1) or BASHStopAfterBusy then
+    Exit;
+  if GetTimeRunning() < (minutes * ONE_MINUTE) then
+    Exit;
+
+  BASHStopAfterBusy := True;
+  Self.DebugLn('Stop after ' + ToStr(minutes) + ' minutes. Logging out.');
+  BashReportStatus('Stopping');
+  if RSClient.IsLoggedIn() then
+  begin
+    if not Logout.ClickLogout() then
+      Self.DebugLn('Could not log out. Stopping anyway.');
+  end;
+  TerminateScript('Stop after ' + ToStr(minutes) + ' minutes');
+end;
+
+// Same sleep as SRL, and also checks the stop-after limit every few seconds.
+// SRL only calls OnSleeping every 5 minutes, which would leave the script running past the limit.
+procedure TAntiban.TakeSleep(var task: TSleepTask); override;
+var
+  countdown: TCountDown;
+  i: Int32;
+  activeTasks: PAntibanTaskArray;
+  marker: UInt64;
+begin
+  activeTasks := Self.GetActiveTasks();
+  for i := 0 to High(activeTasks) do
+    activeTasks[i]^.countdown.Pause();
+
+  countdown.Init(Abs(Round(SRL.GaussRand(task.Length, task.Length * task.StdVar))));
+
+  Self.DebugLn('Sleeping for ' + SRL.MsToTime(countdown.TimeRemaining(), TIME_FORMAL));
+
+  if (@Self.OnStartSleep <> nil) then
+    Self.OnStartSleep(@task);
+
+  if Random() < task.LogoutChance then
+  begin
+    Self.DebugLn('Logging out');
+    Logout.ClickLogout();
+  end;
+
+  if Random() < 0.50 then
+    Self.LoseFocus();
+
+  while not countdown.IsFinished() do
+  begin
+    Self.CheckStopAfter();
+    if GetTickCount() > marker then
+    begin
+      Self.DebugLn('Sleep time remaining: ' + SRL.MsToTime(countdown.TimeRemaining(), TIME_FORMAL));
+      if (@Self.OnSleeping <> nil) then
+        Self.OnSleeping(@task, countdown);
+      marker := GetTickCount() + 5 * ONE_MINUTE;
+    end;
+
+    Wait(Min(countdown.TimeRemaining(), 5 * ONE_SECOND));
+  end;
+
+  Self.DebugLn('Sleep finished');
+
+  if (@Self.OnFinishSleep <> nil) then
+    Self.OnFinishSleep(@task);
+
+  for i := 0 to High(Self.Breaks) do
+    Self.Breaks[i].NextAtTime += GetTickCount() - (countdown.Timeout - countdown.Length);
+
+  for i := 0 to High(activeTasks) do
+    activeTasks[i]^.countdown.Resume();
+
+  task.NextAtTime := Self.TimeRunningAtClock(task.Time, task.StdVar);
+end;
+
 function TAntiban.DoAntiban(checkBreaks: Boolean = True; checkSleeps: Boolean = True): Boolean; override;
 begin
+  Self.CheckStopAfter();
   WL.Activity.Pause();
 
   Result := inherited();

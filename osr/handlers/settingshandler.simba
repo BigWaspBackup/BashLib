@@ -83,14 +83,97 @@ function TSettingsHandler.IsBashProfileName(name: String): Boolean;
 ```
 Returns True when `name` matches a B.A.S.H Launcher RuneLite profile name.
 
-The launcher currently writes a 10-character hex name from the install id.
-Older installs used an 8-character name (Wasp/BASH convention). `'default'`
-is never treated as a BASH profile.
+The launcher writes a 10-character hex name from this install's id.
+Older installs used an 8-character name. `'default'` is never a BASH profile.
+A Wasp profile uses the same shape of name, so this alone does not identify ours.
 *)
 function TSettingsHandler.IsBashProfileName(name: String): Boolean;
 begin
   Result := ((Length(name) = 10) or (Length(name) = 8)) and
             (LowerCase(name) <> 'default');
+end;
+
+function TSettingsHandler.ProfileIdText(entry: TJSONObject): String;
+var
+  d: Double;
+  text: String;
+  i: Int32;
+begin
+  Result := '';
+  text := '';
+  try
+    d := entry.getDouble('id');
+    text := Format('%.0f', [d]);
+  except
+    try
+      text := entry.getString('id');
+    except
+      Exit;
+    end;
+  end;
+
+  for i := 1 to Length(text) do
+    if ((text[i] >= '0') and (text[i] <= '9')) or ((text[i] = '-') and (Result = '')) then
+      Result := Result + text[i];
+end;
+
+function TSettingsHandler.ProfileEntryActive(entry: TJSONObject): Boolean;
+begin
+  Result := False;
+  try
+    Result := entry.getBoolean('active');
+    Exit;
+  except
+  end;
+  try
+    Result := LowerCase(entry.getString('active')) = 'true';
+  except
+  end;
+end;
+
+function TSettingsHandler.ExpectedProfileName(): String;
+var
+  paths: TStringArray;
+  i: Int32;
+  text, installId, hex: String;
+  json: TJSONObject;
+begin
+  Result := '';
+  SetLength(paths, 2);
+  paths[0] := GetEnvironmentVariable('LOCALAPPDATA') + DirectorySeparator + 'Simba' +
+              DirectorySeparator + 'Configs' + DirectorySeparator + 'bash-launcher.json';
+  paths[1] := 'Configs' + DirectorySeparator + 'bash-launcher.json';
+
+  installId := '';
+  for i := 0 to High(paths) do
+  begin
+    if not FileExists(paths[i]) then
+      Continue;
+    text := ReadFileContents(paths[i]);
+    if text = '' then
+      Continue;
+    installId := '';
+    try
+      json.Init(text);
+      try
+        installId := Trim(json.getString('install_id'));
+      finally
+        json.Free();
+      end;
+    except
+      installId := '';
+    end;
+    if installId <> '' then
+      Break;
+  end;
+
+  if installId = '' then
+    Exit;
+
+  hex := LowerCase(StringReplace(installId, '-', '', [rfReplaceAll]));
+  while Length(hex) < 12 do
+    hex := hex + '0';
+  Result := Copy(hex, 1, 10);
 end;
 
 (*
@@ -106,7 +189,7 @@ Returns True if a matching active profile config file was found.
 *)
 function TSettingsHandler.FindActiveProfile(path: String): Boolean;
 var
-  jsonContent, activeName, candidateFile: String;
+  jsonContent, activeName, candidateFile, expectedName: String;
   profilesJson: TJSONObject;
   profilesArray: TJSONArray;
   profileEntry: TJSONObject;
@@ -144,7 +227,7 @@ begin
       if profileEntry.getString('active') = 'true' then
       begin
         activeName    := profileEntry.getString('name');
-        candidateFile := activeName + '-' + profileEntry.getString('id') + '.properties';
+        candidateFile := activeName + '-' + Self.ProfileIdText(profileEntry) + '.properties';
         Break;
       end;
     except
@@ -158,9 +241,17 @@ begin
     Exit;
   end;
 
+  expectedName := Self.ExpectedProfileName();
+
   if not Self.IsBashProfileName(activeName) then
   begin
     Self.DebugLn('FindActiveProfile -> Active profile does not appear to be a BASH Profile, skipping: ' + activeName);
+    Exit;
+  end;
+
+  if (expectedName <> '') and (not SameText(activeName, expectedName)) then
+  begin
+    Self.DebugLn('FindActiveProfile -> Active profile is not this install, skipping: ' + activeName);
     Exit;
   end;
 
@@ -980,11 +1071,9 @@ begin
           Continue;
 
         name := profileEntry.getString('name');
-        try
-          idStr := ToStr(profileEntry.getInt('id'));
-        except
-          idStr := profileEntry.getString('id');
-        end;
+        idStr := Self.ProfileIdText(profileEntry);
+        if idStr = '' then
+          Continue;
         profileFile := name + '-' + idStr + '.properties';
 
         if FileExists(path + DirectorySeparator + profileFile) then
@@ -1020,28 +1109,33 @@ begin
 end;
 
 (*
-## SettingsHandler.IsBashProfileInstalled()
+## SettingsHandler.LocateBashProfile()
 ```pascal
-function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
+function TSettingsHandler.LocateBashProfile(out profileName: String; out selected: Boolean): Boolean;
 ```
-Returns True when a BASH launcher RuneLite profile is installed (8 or 10
-character name) and that profile has Woodcutting, Fishing, Vale Totems,
-Agility, and Mining enabled. Does not require the profile to be the currently active one.
+Finds this install's RuneLite profile by the 10-character name derived from
+`Configs/bash-launcher.json`. Other short names, including an older Wasp
+profile, are ignored. Returns True when that profile has Woodcutting, Fishing,
+Vale Totems, Agility, and Mining enabled. `selected` is True when RuneLite
+currently has that profile active.
 *)
-function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
+function TSettingsHandler.LocateBashProfile(out profileName: String; out selected: Boolean): Boolean;
 var
-  path, jsonContent, idStr, profileFile, fullPath, content, name: String;
+  path, jsonContent, idStr, profileFile, fullPath, name, expected: String;
   profilesJson: TJSONObject;
   profilesArray: TJSONArray;
   profileEntry: TJSONObject;
   i, profileCount: Int32;
+  plugins, active, skip: Boolean;
 begin
   Result := False;
   profileName := '';
+  selected := False;
 
   if Self.Name = '' then
     Self.Setup();
 
+  expected := Self.ExpectedProfileName();
   path := Self.GetProfilesPath();
   jsonContent := ReadFileContents(path + DirectorySeparator + 'profiles.json');
   if jsonContent = '' then
@@ -1054,49 +1148,92 @@ begin
   end;
 
   try
+    profilesArray := profilesJson.getJSONArray('profiles');
+  except
+    profilesJson.Free();
+    Exit;
+  end;
+
+  profileCount := profilesArray.length();
+  for i := 0 to profileCount - 1 do
+  begin
+    name := '';
+    idStr := '';
+    active := False;
     try
-      profilesArray := profilesJson.getJSONArray('profiles');
+      profileEntry := profilesArray.getJSONObject(i);
+      name := profileEntry.getString('name');
+      idStr := Self.ProfileIdText(profileEntry);
+      active := Self.ProfileEntryActive(profileEntry);
     except
-      Exit;
+      name := '';
     end;
 
-    profileCount := profilesArray.length();
-    for i := 0 to profileCount - 1 do
+    skip := (name = '') or (Pos('$', name) > 0);
+    if (not skip) and (expected <> '') then
+      skip := not SameText(name, expected);
+    if (not skip) and (expected = '') then
+      skip := not Self.IsBashProfileName(name);
+
+    if not skip then
     begin
-      try
-        profileEntry := profilesArray.getJSONObject(i);
-        name := profileEntry.getString('name');
-        if (Pos('$', name) > 0) or (not Self.IsBashProfileName(name)) then
-          Continue;
-
-        if profileName = '' then
+      if idStr = '' then
+      begin
+        if expected <> '' then
+        begin
           profileName := name;
-
-        try
-          idStr := ToStr(profileEntry.getInt('id'));
-        except
-          idStr := profileEntry.getString('id');
+          Break;
         end;
-
+      end
+      else
+      begin
         profileFile := name + '-' + idStr + '.properties';
         fullPath := path + DirectorySeparator + profileFile;
-        if not FileExists(fullPath) then
-          Continue;
+        plugins := FileExists(fullPath) and Self.HasBashPluginsEnabled(ReadFileContents(fullPath));
 
-        content := ReadFileContents(fullPath);
-        if not Self.HasBashPluginsEnabled(content) then
-          Continue;
+        if expected <> '' then
+        begin
+          profileName := name;
+          selected := active;
+          if plugins then
+          begin
+            Self.ActiveProfile := name;
+            Self.ActiveProfileFile := profileFile;
+            Result := True;
+          end;
+          Break;
+        end;
 
-        profileName := name;
-        Self.ActiveProfile := name;
-        Self.ActiveProfileFile := profileFile;
-        Exit(True);
-      except
+        if plugins and ((profileName = '') or active) then
+        begin
+          profileName := name;
+          selected := active;
+          Self.ActiveProfile := name;
+          Self.ActiveProfileFile := profileFile;
+          Result := True;
+          if active then
+            Break;
+        end;
       end;
     end;
-  finally
-    profilesJson.Free();
   end;
+
+  profilesJson.Free();
+end;
+
+(*
+## SettingsHandler.IsBashProfileInstalled()
+```pascal
+function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
+```
+Returns True when this install's RuneLite profile is present and Woodcutting,
+Fishing, Vale Totems, Agility, and Mining are enabled.
+*)
+function TSettingsHandler.IsBashProfileInstalled(out profileName: String): Boolean;
+var
+  selected: Boolean;
+begin
+  Result := Self.LocateBashProfile(profileName, selected);
 end;
 
 (*
@@ -1121,7 +1258,7 @@ directly; use `SettingsHandler.CheckBashProfileRequired()`.
 *)
 procedure TSettingsHandler._CheckBashProfileRequired();
 var
-  profileName, detail: String;
+  profileName, detail, hint: String;
   choice: Int32;
 begin
   if Self.IsBashProfileInstalled(profileName) then
@@ -1132,9 +1269,18 @@ begin
   end;
 
   if profileName <> '' then
-    detail := 'BASH profile "' + profileName + '" is installed, but the required plugins are not enabled.'
+  begin
+    detail := 'Profile "' + profileName + '" is installed, but the required plugins are not enabled.';
+    hint := 'Install the RuneLite profile again from the B.A.S.H Launcher.';
+  end
   else
+  begin
     detail := 'BASH RuneLite profile is not installed.';
+    hint := 'Install the RuneLite profile from the B.A.S.H Launcher (Install RuneLite Profile).';
+  end;
+
+  hint := hint + LineEnding +
+          'Leave Woodcutting, Fishing, Vale Totems, Agility, and Mining enabled.';
 
   Self.DebugLn('_CheckBashProfileRequired -> ' + detail);
   WriteLn('[BASH] ', detail);
@@ -1142,9 +1288,7 @@ begin
   choice := MessageDlg(
     'B.A.S.H',
     detail + LineEnding + LineEnding +
-    'Please install the BASH RuneLite profile from the B.A.S.H Launcher' + LineEnding +
-    '(Install RuneLite Profile) and leave Woodcutting, Fishing, Vale Totems,' + LineEnding +
-    'and Agility enabled, then restart this script.' + LineEnding + LineEnding +
+    hint + LineEnding + LineEnding +
     'Continue anyway?',
     TMsgDlgType.mtWarning,
     [mbYes, mbNo]
@@ -1159,10 +1303,9 @@ end;
 ```pascal
 procedure TSettingsHandler.CheckBashProfileRequired();
 ```
-Confirms a BASH RuneLite profile is installed and Woodcutting, Fishing,
-Vale Totems, and Agility are enabled.
-Does not require that profile to be the currently selected one. If the check
-fails, shows a warning and lets the user continue or stop the script.
+Confirms this install's RuneLite profile is installed and Woodcutting, Fishing,
+Vale Totems, Agility, and Mining are enabled. If the check fails, shows a
+warning and lets the user continue or stop the script.
 Automatically synchronizes to the main thread.
 
 Example:

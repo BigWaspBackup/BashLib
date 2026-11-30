@@ -262,6 +262,17 @@ begin
     Result := 0;
 end;
 
+function BASHFarmCountSeedUnselected(seed: TRSItem): Int32;
+begin
+  // A selected item is drawn with a white outline, which the item finder misses.
+  if Inventory.GetSelectedSlot() > -1 then
+    Inventory.SetSelectedSlot(-1);
+
+  Result := BASHFarmCountSeed(seed);
+  if (Result <= 0) and (Inventory.GetSelectedSlot() > -1) then
+    Result := -1;
+end;
+
 function BASHFarmMenuSelect(needles: TStringArray; caseSensitive: Boolean = False; debugStep: String = ''): Boolean; overload;
 var
   hay, n, up, opts: String;
@@ -1979,13 +1990,19 @@ var
     compostHovered := False;
     emptyNeedle := BASHFarmEmptyUpTextNeedle(Self.EmptyUpText);
 
-    seedBefore := BASHFarmCountSeed(Self.Seed);
+    seedBefore := BASHFarmCountSeedUnselected(Self.Seed);
+    if seedBefore < 0 then
+    begin
+      WriteLn('[BASHFarm] Seed count skipped at ', Self.Data.Name, ' - inventory slot still selected');
+      Exit(False);
+    end;
     if seedBefore < seedsNeeded then
     begin
       WriteLn('[BASHFarm] Not enough seeds to plant (have ', seedBefore, ', need ', seedsNeeded, ')');
       Self.OutOfSeeds := True;
       Exit(False);
     end;
+    Self.OutOfSeeds := False;
 
     if Inventory.GetSelectedSlot() = -1 then
       if not Inventory.SetSelectedItem(Self.Seed) then
@@ -2155,7 +2172,13 @@ begin
   else
     seedsNeeded := 1;
 
-  seedBefore := BASHFarmCountSeed(Self.Seed);
+  seedBefore := BASHFarmCountSeedUnselected(Self.Seed);
+
+  if seedBefore < 0 then
+  begin
+    WriteLn('[BASHFarm] Seed count skipped at ', Self.Data.Name, ' - inventory slot still selected');
+    Exit(False);
+  end;
 
   if seedBefore < seedsNeeded then
   begin
@@ -2163,6 +2186,8 @@ begin
     Self.OutOfSeeds := True;
     Exit(False);
   end;
+
+  Self.OutOfSeeds := False;
 
   WriteLn('[BASHFarm] Planting ', ToStr(Self.Seed), ' at ', Self.Data.Name);
 
