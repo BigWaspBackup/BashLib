@@ -1011,7 +1011,7 @@ begin
       'World Hopping', 16, y + 16,
       StrToBoolDef(Self.ReadAntibanINI('EnableWorldHopping', 'false'), False));
     Self.EnableWorldHoppingCheckBox.CheckBox.SetOnChange(@Self.WorldHoppingCheckboxChanged);
-    Self.EnableWorldHoppingCheckBox.SetTooltip('Hops to another saved world on a timer. Set the interval and variance beside this. Needs at least 2 worlds saved on the account.');
+    Self.EnableWorldHoppingCheckBox.SetTooltip('Hops to another saved world on a timer. Set the interval and variance beside this.');
     Self.AddEdit(Self.AntibanTasksTab, Self.WorldHopIntervalInput, 'le_bash_hop_interval',
       'World hop interval (minutes)', Self.ReadAntibanINI('WorldHopInterval', '45'), 280, y, 160);
     Self.WorldHopIntervalInput.Edit.SetOnKeyPress(@Self.WorldHopIntervalInput.Edit.NumberField);

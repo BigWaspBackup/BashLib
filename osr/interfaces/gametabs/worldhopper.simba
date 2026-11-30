@@ -455,7 +455,7 @@ Timer-based world hopping for the Antiban GUI. Call once after login, then
 **TryHopOnBreak** from `TBaseScript.DoAntiban` so hops only fire at the same
 safe points as breaks and sleeps.
 
-Needs at least 2 worlds on the account. Interval is minutes. Variance is the percent each hop can land early or late.
+One saved world is enough to run: the script stays on it. Hopping switches worlds only when the account has two or more. Interval is minutes. Variance is the percent each hop can land early or late.
 
 Example:
 ```pascal
@@ -537,8 +537,11 @@ begin
   if Length(Login.GetPlayer().Worlds) < 2 then
   begin
     WriteLn('[WORLDHOP] Player worlds: ', ToStr(Login.GetPlayer().Worlds));
-    WriteLn('[WORLDHOP] No worlds list to hop with. World hopping stays off');
     Self.TimedHopEnabled := False;
+    if Length(Login.GetPlayer().Worlds) = 1 then
+      WriteLn('[WORLDHOP] One world saved (', Login.GetPlayer().Worlds[0], '). Staying on it')
+    else
+      WriteLn('[WORLDHOP] No worlds list to hop with. World hopping stays off');
     Exit;
   end;
 
