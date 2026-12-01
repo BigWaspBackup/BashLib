@@ -140,9 +140,11 @@ var
 begin
   Result := '';
   SetLength(paths, 2);
-  paths[0] := GetEnvironmentVariable('LOCALAPPDATA') + DirectorySeparator + 'Simba' +
-              DirectorySeparator + 'Configs' + DirectorySeparator + 'bash-launcher.json';
-  paths[1] := 'Configs' + DirectorySeparator + 'bash-launcher.json';
+  text := GetEnvironmentVariable('LOCALAPPDATA') + DirectorySeparator + 'Simba' +
+          DirectorySeparator + 'Configs' + DirectorySeparator + 'bash-launcher.json';
+  paths[0] := text;
+  text := 'Configs' + DirectorySeparator + 'bash-launcher.json';
+  paths[1] := text;
 
   installId := '';
   for i := 0 to High(paths) do
@@ -612,7 +614,7 @@ begin
   Self.DebugLn('DisableMagicFilters -> ' + ToStr(actionsTaken) + ' filter(s) disabled, closing panel');
   Magic.CloseFilters();
   Result := WaitUntil(not Magic.IsFiltered(), 300, 3000);
-end;        
+end;
 (*
 ## SettingsHandler.FixScreenPostResolutionChange()
 ```pascal
@@ -1464,3 +1466,6 @@ begin
   WriteLn('[BASH] Could not hide roofs in the Settings menu.');
   WriteLn('[BASH] Run Settings Searcher (BigAussie Free Scripts) while logged in.');
 end;
+
+
+

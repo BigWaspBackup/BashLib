@@ -327,29 +327,22 @@ procedure TBASHPremiumGUI.SaveSessionLimits();
 var
   section: String;
 begin
-  if not Assigned(Self.MaxTimeInput) then
+  WLSettings.Put('max_time', 0);
+  if not Assigned(Self.MaxActionsInput) then
     Exit;
   section := Self.SessionSection();
-  WriteINI(section, 'MaxTime', IntToStr(StrToIntDef(Self.MaxTimeInput.GetText(), 0)), BASH_GUI_SETTINGS_FILE);
-  WLSettings.Put('max_time', StrToIntDef(Self.MaxTimeInput.GetText(), 0));
-  if Assigned(Self.MaxActionsInput) then
-  begin
-    WriteINI(section, 'MaxActions', IntToStr(StrToIntDef(Self.MaxActionsInput.GetText(), 0)), BASH_GUI_SETTINGS_FILE);
-    WLSettings.Put('max_actions', StrToIntDef(Self.MaxActionsInput.GetText(), 0));
-  end;
+  WriteINI(section, 'MaxActions', IntToStr(StrToIntDef(Self.MaxActionsInput.GetText(), 0)), BASH_GUI_SETTINGS_FILE);
+  WLSettings.Put('max_actions', StrToIntDef(Self.MaxActionsInput.GetText(), 0));
 end;
 
 procedure TBASHPremiumGUI.LoadSessionLimits();
 var
   section, v: String;
 begin
-  if not Assigned(Self.MaxTimeInput) then
+  WLSettings.Put('max_time', 0);
+  if not Assigned(Self.MaxActionsInput) then
     Exit;
   section := Self.SessionSection();
-  v := ReadINI(section, 'MaxTime', BASH_GUI_SETTINGS_FILE);
-  if v = '' then
-    v := IntToStr(WLSettings.GetInt('max_time'));
-  Self.MaxTimeInput.SetText(v);
   if Assigned(Self.MaxActionsInput) then
   begin
     v := ReadINI(section, 'MaxActions', BASH_GUI_SETTINGS_FILE);
@@ -1165,7 +1158,5 @@ begin
     Discord.SetAvatar(BASH_GUI_DISCORD_AVATAR);
   end;
 
-  section := user + ' BigAussies AIO Agility Session';
-  if ReadINI(section, 'MaxTime', BASH_GUI_SETTINGS_FILE) <> '' then
-    WLSettings.Put('max_time', StrToIntDef(ReadINI(section, 'MaxTime', BASH_GUI_SETTINGS_FILE), 0));
+  WLSettings.Put('max_time', 0);
 end;

@@ -2454,26 +2454,13 @@ function TScriptForm.CreateLimitSettings(owner: TControl): TPanel;
     WLSettings.Put('max_actions', StrToIntDef(str, 0));
   end;
 
-  procedure TScriptForm._TimeLimitOnDone(sender: TObject);
-  var
-    edit: TEdit;
-    str: String;
-  begin
-    edit := sender;
-    str := edit.getText();
-
-    if str = '' then str := '0';
-
-    WLSettings.Put('max_time', StrToIntDef(str, 0));
-  end;
-
   procedure TScriptForm._StopAtLevelOnClick({$H-}sender: TObject);{$H+}
   begin
     StopAtLevel.ShowFormForCurrentAccount();
   end;
 
 var
-  actionLimit, timeLimit: TLabeledEdit;
+  actionLimit: TLabeledEdit;
   stopAtLevelBtn: TButton;
   fullWidth, w, space, y: Int32;
 begin
@@ -2508,21 +2495,7 @@ begin
     Edit.setOnEditingDone(@Self._ActionLimitOnDone);
   end;
 
-  with timeLimit do
-  begin
-    Create(Result);
-    SetCaption('Stop after (time in minutes):');
-    SetName('wl_time_limit');
-    SetTooltip('Sets the script to stop after X amount of minutes have passed.'
-               + LINEENDING +
-               '0 = infinite.');
-    SetLeft(fullWidth + space);
-    SetTop(y);
-    SetWidth(w);
-    SetText(ToStr(WLSettings.GetInt('max_time')));
-    Edit.setOnKeyPress(@Edit.NumberField);
-    Edit.setOnEditingDone(@Self._TimeLimitOnDone);
-  end;
+  WLSettings.Put('max_time', 0);
 
   with stopAtLevelBtn do
   begin

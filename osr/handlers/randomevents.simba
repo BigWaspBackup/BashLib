@@ -21,7 +21,6 @@ const
   COUNT_CHECK_PAIR_DIST = 20;
   COUNT_CHECK_CLUSTER_DISTANCE = 8;
   RANDOM_NPC_SHAPE: Vector3 = [1, 1, 7];
-  RANDOM_NPC_DOT_MIN_DIST = 4;
   RANDOM_NPC_DOT_RADIUS = 10;
   RANDOM_NPC_MIN_PIXELS = 20;
   RANDOM_NPC_MIN_WIDTH = 8;
@@ -163,7 +162,7 @@ begin
   for p in dots do
   begin
     dist := p.Offset(2, 2).DistanceTo(origin);
-    if (dist > RANDOM_NPC_DOT_MIN_DIST) and (dist <= RANDOM_NPC_DOT_RADIUS) then
+    if dist <= RANDOM_NPC_DOT_RADIUS then
       Result += p;
   end;
 end;

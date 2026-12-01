@@ -1194,44 +1194,36 @@ begin
       bottom := child.GetTop() + child.GetHeight();
   end;
 
-  row := bottom + TControl.AdjustToDPI(18);
-  sessionLabel := Self.MakeLabel(Self.ActionSection, 'Session', 24, 0, 11, BASH_GUI_MUTED, True);
-  sessionLabel.SetTop(row);
-
-  row := row + TControl.AdjustToDPI(22);
-  Self.AddEdit(Self.ActionSection, Self.MaxTimeInput, 'le_bash_maxtime',
-    'Max time minutes (0 = unlimited)', IntToStr(WLSettings.GetInt('max_time')), 24, 0, BASH_GUI_EDIT_W);
-  Self.MaxTimeInput.SetTop(row);
-  Self.MaxTimeInput.Edit.SetOnKeyPress(@Self.MaxTimeInput.Edit.NumberField);
-  Self.MaxTimeInput.SetTooltip('Stop after this many minutes of runtime. 0 = no limit.');
-
-  if Self.HasMaxActions then
+  if Self.HasMaxActions or Self.HasStopAtLevel then
   begin
-    Self.AddEdit(Self.ActionSection, Self.MaxActionsInput, 'le_bash_maxactions',
-      'Max actions (0 = unlimited)', IntToStr(savedMaxActions), BASH_GUI_COL2, 0, BASH_GUI_EDIT_W);
-    Self.MaxActionsInput.SetTop(row);
-    Self.MaxActionsInput.Edit.SetOnKeyPress(@Self.MaxActionsInput.Edit.NumberField);
-    Self.MaxActionsInput.SetTooltip('Stop after this many completed actions. 0 = no limit.');
-  end;
+    row := bottom + TControl.AdjustToDPI(18);
+    sessionLabel := Self.MakeLabel(Self.ActionSection, 'Session', 24, 0, 11, BASH_GUI_MUTED, True);
+    sessionLabel.SetTop(row);
 
-  if Self.HasStopAtLevel then
-  begin
-    chipW := TControl.AdjustToDPI(148);
-    chipH := TControl.AdjustToDPI(34);
-    Self.StopAtLevelChip.Create(Self.ActionSection);
-    Self.StopAtLevelChip.SetWidth(chipW);
-    Self.StopAtLevelChip.SetHeight(chipH);
-    Self.StopAtLevelChip.SetCursor(crHandPoint);
-    Self.PaintRoundChip(Self.StopAtLevelChip, 'Stop at level', BASH_GUI_NAV_IDLE, BASH_GUI_BG, False, True);
-    Self.StopAtLevelChip.SetOnClick(@Self.StopAtLevelClicked);
+    row := row + TControl.AdjustToDPI(22);
     if Self.HasMaxActions then
     begin
-      Self.StopAtLevelChip.SetLeft(TControl.AdjustToDPI(24));
-      Self.StopAtLevelChip.SetTop(row + Self.MaxTimeInput.GetHeight() + TControl.AdjustToDPI(12));
-    end
-    else
+      Self.AddEdit(Self.ActionSection, Self.MaxActionsInput, 'le_bash_maxactions',
+        'Max actions (0 = unlimited)', IntToStr(savedMaxActions), 24, 0, BASH_GUI_EDIT_W);
+      Self.MaxActionsInput.SetTop(row);
+      Self.MaxActionsInput.Edit.SetOnKeyPress(@Self.MaxActionsInput.Edit.NumberField);
+      Self.MaxActionsInput.SetTooltip('Stop after this many completed actions. 0 = no limit.');
+    end;
+
+    if Self.HasStopAtLevel then
     begin
-      Self.StopAtLevelChip.SetLeft(TControl.AdjustToDPI(BASH_GUI_COL2));
+      chipW := TControl.AdjustToDPI(148);
+      chipH := TControl.AdjustToDPI(34);
+      Self.StopAtLevelChip.Create(Self.ActionSection);
+      Self.StopAtLevelChip.SetWidth(chipW);
+      Self.StopAtLevelChip.SetHeight(chipH);
+      Self.StopAtLevelChip.SetCursor(crHandPoint);
+      Self.PaintRoundChip(Self.StopAtLevelChip, 'Stop at level', BASH_GUI_NAV_IDLE, BASH_GUI_BG, False, True);
+      Self.StopAtLevelChip.SetOnClick(@Self.StopAtLevelClicked);
+      if Self.HasMaxActions then
+        Self.StopAtLevelChip.SetLeft(TControl.AdjustToDPI(BASH_GUI_COL2))
+      else
+        Self.StopAtLevelChip.SetLeft(TControl.AdjustToDPI(24));
       Self.StopAtLevelChip.SetTop(row + TControl.AdjustToDPI(16));
     end;
   end;
