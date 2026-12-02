@@ -437,8 +437,8 @@ begin
   RSTeleportsV2.JALDRAOCHT_DESERT_TREASURE_PYRAMID := setupTeleportLocation(ETeleportType.OTHER, ["Pharaoh's Sceptre"], "Jaldraocht (Desert Treasure Pyramid)", [3744, 36879]);
   RSTeleportsV2.JALTEVAS_NECROPOLIS_OBELISK := setupTeleportLocation(ETeleportType.OTHER, ["Pharaoh's Sceptre"], "Jaltevas (Necropolis Obelisk)", [3825, 36602]);
   RSTeleportsV2.ENAKHRAS_TEMPLE := setupTeleportLocation(ETeleportType.OTHER, ["Camulet"], "Enakhra's Temple", [3702, 36805]);
-  RSTeleportsV2.LLETYA := setupTeleportLocation(ETeleportType.OTHER, ["Teleport crystal", "Eternal Teleport crystal"], "Lletya", [2842, 37307]);
-  RSTeleportsV2.PRIFDDINAS := setupTeleportLocation(ETeleportType.OTHER, ["Teleport crystal", "Eternal Teleport crystal"], "Prifddinas", [3776, 37300]);
+  RSTeleportsV2.LLETYA := setupTeleportLocation(ETeleportType.OTHER, ["Teleport crystal", "Eternal Teleport crystal"], "Lletya", [5216, 37750]);
+  RSTeleportsV2.PRIFDDINAS := setupTeleportLocation(ETeleportType.OTHER, ["Teleport crystal", "Eternal Teleport crystal"], "Prifddinas", [8964, 26162]);
   RSTeleportsV2.VER_SINHAZA := setupTeleportLocation(ETeleportType.OTHER, ["Drakan's medallion"], "Ver Sinhaza", [10500, 37310]);
   RSTeleportsV2.DARKMEYER := setupTeleportLocation(ETeleportType.OTHER, ["Drakan's medallion"], "Darkmeyer", [4104, 37389]);
   RSTeleportsV2.RIMMINGTON_PORTAL := setupTeleportLocation(ETeleportType.OTHER, ["Rimmington teleport"], "Break", [7722, 37468]);
