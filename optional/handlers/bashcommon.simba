@@ -415,9 +415,8 @@ begin
       Exit(False);
     if Minimap.IsPlayerMoving() then
       Minimap.WaitMoving();
-    mapObj^.Filter.Walker := False;
+    // Banks.Open clicks in place. The walker has to stay on so the chest is faced and projected.
     Result := Banks.Open(mapObj);
-    mapObj^.Filter.Walker := True;
     Exit;
   end;
 
@@ -463,10 +462,8 @@ begin
       Exit(False);
     if Minimap.IsPlayerMoving() then
       Minimap.WaitMoving();
-    oldWalker := mapObj^.Filter.Walker;
-    mapObj^.Filter.Walker := False;
+    // Banks.Open clicks in place. The walker has to stay on so the chest is faced and projected.
     Result := Banks.Open(mapObj);
-    mapObj^.Filter.Walker := oldWalker;
     Exit;
   end;
 
@@ -497,3 +494,4 @@ begin
   BASHRebindMap(False);
 end;
 {$ENDIF}
+
