@@ -1,3 +1,12 @@
+## [8.8.18](https://github.com/BigWaspBackup/BashLib/compare/v8.8.17...v8.8.18) (2026-12-02)
+
+
+### Bug Fixes
+
+* Fixes for teleport locations ([2bb1690](https://github.com/BigWaspBackup/BashLib/commit/2bb1690b5a3703e0ef6135021f00952ec9f81af4))
+
+
+
 ## [8.8.17](https://github.com/BigWaspBackup/BashLib/compare/v8.8.16...v8.8.17) (2026-12-02)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixes for random events not always being solved, Fixes for legacy Max Runtime still being used ([25c57dc](https://github.com/BigWaspBackup/BashLib/commit/25c57dcc01b3af7af1e077f0cbaf3a1b0b44b95f))
-
-
-
-## [8.8.13](https://github.com/BigWaspBackup/BashLib/compare/v8.8.12...v8.8.13) (2026-11-30)
-
-
-### Bug Fixes
-
-* Added support for using 1 world only. ([c1cff50](https://github.com/BigWaspBackup/BashLib/commit/c1cff502e22fe9d8044d6e078b1537ab9d621ca8))
 
 
 
