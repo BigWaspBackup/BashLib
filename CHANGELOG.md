@@ -1,3 +1,12 @@
+## [8.8.17](https://github.com/BigWaspBackup/BashLib/compare/v8.8.16...v8.8.17) (2026-12-02)
+
+
+### Bug Fixes
+
+* Fixes for some bank chest locations not opening ([f91261f](https://github.com/BigWaspBackup/BashLib/commit/f91261f214e6855cb6a3aaccd1382245aa8a9634))
+
+
+
 ## [8.8.16](https://github.com/BigWaspBackup/BashLib/compare/v8.8.15...v8.8.16) (2026-12-02)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Added support for using 1 world only. ([c1cff50](https://github.com/BigWaspBackup/BashLib/commit/c1cff502e22fe9d8044d6e078b1537ab9d621ca8))
-
-
-
-## [8.8.12](https://github.com/BigWaspBackup/BashLib/compare/v8.8.11...v8.8.12) (2026-11-30)
-
-
-### Bug Fixes
-
-* Improvements to BASH Profile detection, Added stop after timer to all BASH Launcher 2.0 activitys ([6ffe306](https://github.com/BigWaspBackup/BashLib/commit/6ffe30688dfdb9e5ff7a004904c6783e54d20337))
 
 
 
