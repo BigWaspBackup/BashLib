@@ -53,7 +53,7 @@ type
 
     CurrentBirdHouse: PBASHBirdHouse;
     CurrentBirdHouseIndex: Int32;
-    HasRunFinished, ShouldTeleport, AlwaysUseBestLog,
+    HasRunFinished, ShouldTeleport, AlwaysUseBestLog, BestLogCached,
     IsDisabled, TerminateOnNoLogs, Initialized, DigsitePendantEquipped: Boolean;
     WornGear: TBASHWornGear;
 
@@ -1101,11 +1101,35 @@ begin
   Result := True;
 end;
 
+function TBASHBirdHouseRunner.RunSkillLevel(skill: ERSSkill): Int32;
+begin
+  Result := Stats.Levels[skill];
+  if Result > 0 then
+    Exit;
+  if Bank.IsOpen(False) then
+    Exit(0);
+
+  Result := Stats.GetLevel(skill, False);
+  if Result < 1 then
+    Result := 0;
+end;
+
+procedure TBASHBirdHouseRunner.CacheRunLevels();
+begin
+  if Bank.IsOpen(False) then
+  begin
+    WriteLn('[BASHBirdHouse] Bank is open, skipping best-log check');
+    Exit;
+  end;
+
+  Self.ApplyBestLog(False);
+end;
+
 function TBASHBirdHouseRunner.GetLogForHunterLevel(level: Int32): EBASHBirdHouseLog;
 var
   craftLevel: Int32;
 begin
-  craftLevel := Stats.GetLevel(ERSSkill.CRAFTING, False);
+  craftLevel := Self.RunSkillLevel(ERSSkill.CRAFTING);
 
   if (level >= 89) and (craftLevel >= 90) then
     Result := EBASHBirdHouseLog.REDWOOD_LOGS
@@ -1154,13 +1178,36 @@ end;
 function TBASHBirdHouseRunner.ApplyBestLog(useBank: Boolean): Boolean;
 var
   nextLog: EBASHBirdHouseLog;
+  hunterLevel, craftLevel: Int32;
 begin
   Result := True;
   if not Self.AlwaysUseBestLog then
     Exit;
 
-  Self.SuggestedLogType := Self.GetLogForHunterLevel(Stats.GetLevel(ERSSkill.HUNTER, False));
-  WriteLn('[BASHBirdHouse] Best log for Hunter/Crafting: ', Self.GetLogString(Self.SuggestedLogType));
+  if Bank.IsOpen(False) then
+  begin
+    if not Self.BestLogCached then
+    begin
+      WriteLn('[BASHBirdHouse] Bank is open, skipping best-log check, keeping ',
+              Self.GetLogString(Self.LogType));
+      Exit;
+    end;
+  end
+  else
+  begin
+    hunterLevel := Self.RunSkillLevel(ERSSkill.HUNTER);
+    craftLevel := Self.RunSkillLevel(ERSSkill.CRAFTING);
+    if (hunterLevel < 1) or (craftLevel < 1) then
+    begin
+      WriteLn('[BASHBirdHouse] Could not read Hunter/Crafting levels, keeping ',
+              Self.GetLogString(Self.LogType));
+      Exit;
+    end;
+
+    Self.SuggestedLogType := Self.GetLogForHunterLevel(hunterLevel);
+    Self.BestLogCached := True;
+    WriteLn('[BASHBirdHouse] Best log for Hunter/Crafting: ', Self.GetLogString(Self.SuggestedLogType));
+  end;
 
   if (not useBank) or Self.TerminateOnNoLogs then
   begin
@@ -1312,6 +1359,9 @@ procedure TBASHBirdHouseRunner.BirdhouseRun();
 begin
   if not Self.Initialized then
     Self.Init();
+
+  if Self.AlwaysUseBestLog then
+    Self.CacheRunLevels();
 
   if not Self.OnStart() then
     Exit;
