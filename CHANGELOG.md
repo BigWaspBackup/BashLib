@@ -1,3 +1,12 @@
+## [8.8.16](https://github.com/BigWaspBackup/BashLib/compare/v8.8.15...v8.8.16) (2026-12-02)
+
+
+### Bug Fixes
+
+* Faladors teleport coord updated ([a8ba0e3](https://github.com/BigWaspBackup/BashLib/commit/a8ba0e3413abe5ff3c63a42da084eb57ee68045f))
+
+
+
 ## [8.8.15](https://github.com/BigWaspBackup/BashLib/compare/v8.8.14...v8.8.15) (2026-12-02)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Improvements to BASH Profile detection, Added stop after timer to all BASH Launcher 2.0 activitys ([6ffe306](https://github.com/BigWaspBackup/BashLib/commit/6ffe30688dfdb9e5ff7a004904c6783e54d20337))
-
-
-
-## [8.8.11](https://github.com/BigWaspBackup/BashLib/compare/v8.8.10...v8.8.11) (2026-11-29)
-
-
-### Bug Fixes
-
-* Farm run fixes for finding lep ([5dd23fd](https://github.com/BigWaspBackup/BashLib/commit/5dd23fd86b349bec9b733c6b232abb3f76929c1c))
 
 
 
