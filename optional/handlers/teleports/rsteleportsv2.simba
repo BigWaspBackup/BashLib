@@ -287,7 +287,7 @@ begin
   RSTeleportsV2.NEXUS_CATHERBY := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Catherby', [7164, 36566]);
   RSTeleportsV2.NEXUS_CEMETERY := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Cemetery', [3490, 37713]);
   RSTeleportsV2.NEXUS_DRAYNOR_MANOR := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Draynor Manor', [3620, 37334]);
-  RSTeleportsV2.NEXUS_FALADOR := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Falador', [7769, 37211]);
+  RSTeleportsV2.NEXUS_FALADOR := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Falador', [7764, 36910]);
   RSTeleportsV2.NEXUS_FENKENSTRAINS_CASTLE := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Fenkenstrains Castle', [10095, 37315]);
   RSTeleportsV2.NEXUS_FISHING_GUILD := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Fishing Guild', [3124, 37373]);
   RSTeleportsV2.NEXUS_GHORROCK := setupTeleportLocation(ETeleportType.PORTAL_NEXUS, 'Ghorrock', [3489, 37772]);
@@ -331,7 +331,7 @@ begin
   RSTeleportsV2.MINIGAME_TZHAAR_FIGHT_PIT := setupTeleportLocation(ETeleportType.MINIGAME, "tzhaar fight pit", [0, 0], False);
   RSTeleportsV2.VARROCK := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Varrock", 25, [8752, 36722]);
   RSTeleportsV2.LUMBRIDGE := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Lumbridge", 31, [8794, 37356]);
-  RSTeleportsV2.FALADOR := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Falador", 37, [7769, 37211]);
+  RSTeleportsV2.FALADOR := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Falador", 37, [7764, 36910]);
   RSTeleportsV2.CAMELOT := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Camelot", 45, [6933, 37963]);
   RSTeleportsV2.CAMELOT_BANK := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Camelot Bank", 45, [6816, 37929]);
   RSTeleportsV2.ARDOUGNE := setupTeleportLocation(ETeleportType.NORMAL_MAGIC, "Ardougne", 51, [6565, 37207]);

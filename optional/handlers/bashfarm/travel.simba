@@ -203,7 +203,7 @@ begin
     Exit(BASHFarmPortalNexus('falador'));
   case BASHFarmTravelClamp(idx, BASH_TRAVEL_FALADOR) of
     1: Exit(RSTeleportsV2.FALADOR);
-    2: Exit(setupTeleportLocation(ETeleportType.OTHER, ['Falador teleport'], 'Break', [7769, 37211]));
+    2: Exit(setupTeleportLocation(ETeleportType.OTHER, ['Falador teleport'], 'Break', [7764, 36910]));
   end;
   Result := RSTeleportsV2.FALADOR_FARM_PATCH;
 end;
@@ -329,7 +329,7 @@ begin
     Exit(BASHFarmPortalNexus('falador'));
   case BASHFarmTravelClamp(idx, BASH_TRAVEL_FALADOR_TREE) of
     1: Exit(RSTeleportsV2.FALADOR);
-    2: Exit(setupTeleportLocation(ETeleportType.OTHER, ['Falador teleport'], 'Break', [7769, 37211]));
+    2: Exit(setupTeleportLocation(ETeleportType.OTHER, ['Falador teleport'], 'Break', [7764, 36910]));
   end;
   Result := RSTeleportsV2.FALADOR_PARK;
 end;
