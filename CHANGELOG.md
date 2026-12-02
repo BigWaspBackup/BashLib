@@ -1,3 +1,12 @@
+## [8.8.15](https://github.com/BigWaspBackup/BashLib/compare/v8.8.14...v8.8.15) (2026-12-02)
+
+
+### Bug Fixes
+
+* Fixed bug with using best log on birdhouse runs in some scripts. ([cb7bcf1](https://github.com/BigWaspBackup/BashLib/commit/cb7bcf1c9c0634387ca3d3419eeadd1d7e70a703))
+
+
+
 ## [8.8.14](https://github.com/BigWaspBackup/BashLib/compare/v8.8.13...v8.8.14) (2026-12-01)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Farm run fixes for finding lep ([5dd23fd](https://github.com/BigWaspBackup/BashLib/commit/5dd23fd86b349bec9b733c6b232abb3f76929c1c))
-
-
-
-## [8.8.10](https://github.com/BigWaspBackup/BashLib/compare/v8.8.9...v8.8.10) (2026-11-28)
-
-
-### Bug Fixes
-
-* Prepare functions for BASH Launcher 2.0 Overlay ([d9e014e](https://github.com/BigWaspBackup/BashLib/commit/d9e014e5ff10795c20fb764e327498b653b61ecd))
 
 
 
