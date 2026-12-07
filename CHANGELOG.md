@@ -1,3 +1,12 @@
+## [8.8.19](https://github.com/BigWaspBackup/BashLib/compare/v8.8.18...v8.8.19) (2026-12-07)
+
+
+### Bug Fixes
+
+* Fixes for Xerics Talisment landing location, Birdhouse Runner improvements. ([bc44807](https://github.com/BigWaspBackup/BashLib/commit/bc44807e35d919d17537fb7d426d648f4b7c9d48))
+
+
+
 ## [8.8.18](https://github.com/BigWaspBackup/BashLib/compare/v8.8.17...v8.8.18) (2026-12-02)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixed bug with using best log on birdhouse runs in some scripts. ([cb7bcf1](https://github.com/BigWaspBackup/BashLib/commit/cb7bcf1c9c0634387ca3d3419eeadd1d7e70a703))
-
-
-
-## [8.8.14](https://github.com/BigWaspBackup/BashLib/compare/v8.8.13...v8.8.14) (2026-12-01)
-
-
-### Bug Fixes
-
-* Fixes for random events not always being solved, Fixes for legacy Max Runtime still being used ([25c57dc](https://github.com/BigWaspBackup/BashLib/commit/25c57dcc01b3af7af1e077f0cbaf3a1b0b44b95f))
 
 
 
