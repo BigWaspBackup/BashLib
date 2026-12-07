@@ -455,13 +455,72 @@ begin
   Result := EBASHBirdHouseSpot.UNKNOWN;
 end;
 
+function TBASHBirdHouseRunner.RotateForBirdHouse(var rotates: Int32): Boolean;
+begin
+  if rotates >= 2 then
+    Exit(False);
+
+  Antiban.RandomRotate();
+  rotates += 1;
+  Result := True;
+end;
+
+procedure TBASHBirdHouseRunner.DebugBirdHouseMiss(reason: String; upText: String);
+var
+  player: TRSPosition;
+  nest: TPoint;
+  cuboids: TCuboidExArray;
+  clusters: T2DPointArray;
+  space: TPointArray;
+  dist, objectHits, spaceHits, cuboidCount: Int32;
+begin
+  player := Map.FullPosition();
+  nest := Point(-1, -1);
+  cuboidCount := 0;
+  objectHits := 0;
+
+  if Self.CurrentBirdHouse <> nil then
+  begin
+    if Length(Self.CurrentBirdHouse^.BirdhouseObject.Coordinates) > 0 then
+      nest := Self.CurrentBirdHouse^.BirdhouseObject.Coordinates[0];
+
+    cuboids := Self.CurrentBirdHouse^.BirdhouseObject.GetCuboidArray();
+    cuboidCount := Length(cuboids);
+    clusters := Self.CurrentBirdHouse^.BirdhouseObject.FindOnMainScreen(cuboids);
+    objectHits := clusters.Len();
+  end;
+
+  space := Self.GetBirdHouseSpace();
+  spaceHits := space.Len();
+  dist := Distance(Point(player.X, player.Y), nest);
+
+  if upText = '' then
+    upText := MainScreen.GetUpText();
+
+  WriteLn('[BASHBirdHouse] ' + reason);
+  WriteLn('[BASHBirdHouse] player=[' + ToStr(player.X) + ',' + ToStr(player.Y) + ']'
+    + ' z=' + ToStr(Round(player.Z))
+    + ' plane=' + ToStr(player.Plane)
+    + ' nest=[' + ToStr(nest.X) + ',' + ToStr(nest.Y) + ']'
+    + ' dist=' + ToStr(dist)
+    + ' compass=' + ToStr(Round(Minimap.GetCompassAngle()))
+    + ' mapMatch=' + ToStr(Map.Similarity)
+    + ' uptext="' + upText + '"'
+    + ' cuboids=' + ToStr(cuboidCount)
+    + ' objectHits=' + ToStr(objectHits)
+    + ' spaceHits=' + ToStr(spaceHits)
+    + ' house=#' + ToStr(Self.CurrentBirdHouseIndex + 1));
+end;
+
 function TBASHBirdHouseRunner.HoverBirdHouseSpot(out upText: String; timeoutMs: Int32 = 5000): Boolean;
 var
   birdhouseATPA: T2DPointArray;
   spaceTPA: TPointArray;
   timeout: TCountDown;
+  rotates: Int32;
 begin
   upText := '';
+  rotates := 0;
   timeout.Init(timeoutMs);
 
   while not timeout.IsFinished() do
@@ -480,7 +539,8 @@ begin
       spaceTPA := Self.GetBirdHouseSpace();
       if spaceTPA.Len() < 1 then
       begin
-        Antiban.RandomRotate();
+        if not Self.RotateForBirdHouse(rotates) then
+          Exit(False);
         Continue;
       end;
       Mouse.Move(spaceTPA.RandomValue());
@@ -490,7 +550,8 @@ begin
     if (upText <> '') and (Self.ClassifyBirdHouseUpText(upText) <> EBASHBirdHouseSpot.UNKNOWN) then
       Exit(True);
 
-    Antiban.RandomRotate();
+    if not Self.RotateForBirdHouse(rotates) then
+      Exit(False);
   end;
 end;
 
@@ -498,7 +559,10 @@ function TBASHBirdHouseRunner.WalkCloserToBirdHouse(): Boolean;
 begin
   WriteLn('[BASHBirdHouse] Walking to birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1));
   if not WaitUntil(Map.Walker.WalkBlind(Self.CurrentBirdHouse^.BirdhouseObject.Coordinates[0], 12), 65, 5000) then
+  begin
+    Self.DebugBirdHouseMiss('Walk to birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1) + ' failed', '');
     Exit(False);
+  end;
 
   Result := True;
 end;
@@ -509,17 +573,21 @@ var
   dismantleTimeout, outcomeTimeout: TCountDown;
   logItem: String;
   birdHouseItem: TRSItem;
-  logsBefore, roll: Int32;
+  logsBefore, roll, rotates: Int32;
   alreadyWillLose, gotXP, gotWillLose, sawBirdHouse: Boolean;
   upText: String;
   spot: EBASHBirdHouseSpot;
 begin
   shouldSkip := False;
+  rotates := 0;
 
   if not alreadyThere then
   begin
     if not WaitUntil(Map.Walker.WalkBlind(Self.CurrentBirdHouse^.BirdhouseObject.Coordinates[0], 20), 65, 5000) then
+    begin
+      Self.DebugBirdHouseMiss('Could not walk to birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1) + ' to reset', '');
       Exit;
+    end;
 
   end;
 
@@ -536,8 +604,11 @@ begin
 
     if birdhouseATPA.Len() < 1 then
     begin
-      Antiban.RandomRotate();
-      WriteLn('[BASHBirdHouse] Failed to find bird house, rotating');
+      if not Self.RotateForBirdHouse(rotates) then
+      begin
+        Self.DebugBirdHouseMiss('Failed to find birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1) + ' while resetting', '');
+        Exit(False);
+      end;
       Continue;
     end;
 
@@ -553,7 +624,11 @@ begin
 
     if not Self.ConfirmUptext(['nteract']) then
     begin
-      Antiban.RandomRotate();
+      if not Self.RotateForBirdHouse(rotates) then
+      begin
+        Self.DebugBirdHouseMiss('Could not confirm reset uptext on birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1), upText);
+        Exit(False);
+      end;
       Continue;
     end;
 
@@ -636,6 +711,8 @@ begin
 
     WriteLn('[BASHBirdHouse] Birdhouse was not crafted after reset');
   end;
+
+  Self.DebugBirdHouseMiss('Reset timed out on birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1), '');
 end;
 
 function TBASHBirdHouseRunner.InteractWithBirdHouseSpace(): Boolean;
@@ -643,7 +720,11 @@ var
   birdhouseATPA: T2DPointArray;
   birdHouseSpaceTPA: TPointArray;
   BirdSpaceTimeout: TCountDown;
+  rotates: Int32;
+  gaveUp: Boolean;
 begin
+  rotates := 0;
+  gaveUp := False;
 
   BirdSpaceTimeout.Init(4000);
   while not BirdSpaceTimeout.IsFinished() do
@@ -652,7 +733,11 @@ begin
 
     if birdHouseSpaceTPA.Len() < 1 then
     begin
-      Antiban.RandomRotate();
+      if not Self.RotateForBirdHouse(rotates) then
+      begin
+        gaveUp := True;
+        Break;
+      end;
       Continue;
     end;
 
@@ -660,7 +745,11 @@ begin
 
     if not Mainscreen.IsUpText(['uild', 'pace']) then
     begin
-      Antiban.RandomRotate();
+      if not Self.RotateForBirdHouse(rotates) then
+      begin
+        gaveUp := True;
+        Break;
+      end;
       Continue;
     end;
 
@@ -673,8 +762,11 @@ begin
     end;
   end;
 
-  if BirdSpaceTimeout.IsFinished() then
+  if BirdSpaceTimeout.IsFinished() or gaveUp then
+  begin
+    Self.DebugBirdHouseMiss('Could not build on birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1), '');
     Exit(False);
+  end;
 
   if WaitUntil(
     (not Minimap.IsPlayerMoving())
@@ -688,8 +780,9 @@ end;
 function TBASHBirdHouseRunner.FillBirdHouse(): Boolean;
 var
   birdhouseATPA: T2DPointArray;
-  seedSlot, seedCount, attempt: Int32;
+  seedSlot, seedCount, attempt, rotates: Int32;
   timeout: TCountdown;
+  found: Boolean;
 begin
   if not Inventory.FindItem(Self.Seed, seedSlot) then
   begin
@@ -716,6 +809,8 @@ begin
   end;
 
   timeout.Init(6500);
+  rotates := 0;
+  found := False;
   WriteLn('[BASHBirdHouse] Attempting to fill birdhouse');
   while not timeout.IsFinished() do
   begin
@@ -725,7 +820,8 @@ begin
 
     if birdhouseATPA.Len() < 1 then
     begin
-      Antiban.RandomRotate();
+      if not Self.RotateForBirdHouse(rotates) then
+        Break;
       Continue;
     end;
 
@@ -736,15 +832,17 @@ begin
     begin
       timeout.Pause();
       Mouse.Click(MOUSE_LEFT);
+      found := True;
       Break;
     end;
 
-    Antiban.RandomRotate();
+    if not Self.RotateForBirdHouse(rotates) then
+      Break;
   end;
 
-  if timeout.IsFinished() then
+  if not found then
   begin
-    WriteLn('[BASHBirdHouse] Timed out on filling, skipping birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1));
+    Self.DebugBirdHouseMiss('Timed out on filling, skipping birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1), '');
     Self.MarkBirdHouseDone(Self.CurrentBirdHouseIndex);
     Exit;
   end;
@@ -817,12 +915,15 @@ var
 begin
   if not Self.HoverBirdHouseSpot(upText, 2500) then
   begin
-    WriteLn('[BASHBirdHouse] Could not see birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1) + ' from here, walking closer');
+    Self.DebugBirdHouseMiss(
+      'Could not see birdhouse #' + ToStr(Self.CurrentBirdHouseIndex + 1) + ' from here, walking closer',
+      upText
+    );
     if not Self.WalkCloserToBirdHouse() then
       Exit;
     if not Self.HoverBirdHouseSpot(upText, 5000) then
     begin
-      WriteLn('[BASHBirdHouse] Could not read birdhouse uptext');
+      Self.DebugBirdHouseMiss('Could not read birdhouse uptext', upText);
       Exit;
     end;
   end;

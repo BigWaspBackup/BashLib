@@ -412,7 +412,7 @@ begin
   RSTeleportsV2.EARTH_ALTAR := setupTeleportLocation(ETeleportType.OTHER, ["Ring of the elements"], "Earth Altar", [9064,36570]);
   RSTeleportsV2.FIRE_ALTAR := setupTeleportLocation(ETeleportType.OTHER, ["Ring of the elements"], "Fire Altar", [9168,37310]);
   RSTeleportsV2.XERICS_LOOKOUT := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Lookout", [2088, 37410]);
-  RSTeleportsV2.XERICS_GLADE := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Glade", [2266, 37446]);
+  RSTeleportsV2.XERICS_GLADE := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Glade", [2912, 36166]);
   RSTeleportsV2.XERICS_INFERNO := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Inferno", [2016, 37601]);
   RSTeleportsV2.XERICS_HEART := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Heart", [2468, 35748]);
   RSTeleportsV2.XERICS_HONOUR := setupTeleportLocation(ETeleportType.OTHER, ["Xeric's Talisman"], "Xeric's Honour", [1766, 37441]);
