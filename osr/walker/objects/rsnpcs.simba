@@ -11,6 +11,7 @@ type
     DominicOnion,
     EmeraldBenedict,
     ShiloVillageBankers,
+    MagnusGram,
 
     Man,
     Farmer,
@@ -96,6 +97,14 @@ begin
       Setup(10  , 6, [[6798, 4630]]);
       SetupUpText(['anker']);
       Finder.Colors += CTS2(7434873, 11, 0.20, 0.11);
+    end;
+
+    // Jatizso banker. mejrs dump has morph base 1946 with no Bank action.
+    with Self.MagnusGram do
+    begin
+      Setup(10, 6, [[5568, 35234]]); // world 2416,3799
+      SetupUpText(['Magnus', 'Gram']);
+      Finder.Colors += CTS2(5202286, 9, 0.07, 0.07);
     end;
 
     with Self.Man do
@@ -328,7 +337,7 @@ begin
 
   WalkerObjects.Banks += [
     @RSNPCs.EmeraldBenedict,
-    @RSNPCs.ShiloVillageBankers
+    @RSNPCs.ShiloVillageBankers,
+    @RSNPCs.MagnusGram
   ];
 end;
-

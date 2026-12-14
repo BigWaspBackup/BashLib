@@ -180,21 +180,66 @@ begin
     Result := 'NPC';
 end;
 
-function TRSRandomEvents.KeepEventClusters(var atpa: T2DPointArray): Boolean;
+function TRSRandomEvents.NPCDotOnMainScreen(dot: TPoint): TPoint;
+begin
+  Result := Minimap.PointToMS(dot.Offset(2, 2));
+end;
+
+function TRSRandomEvents.ClusterOnNPCDot(cluster: TPointArray; dots: TPointArray): Boolean;
+var
+  dot: TPoint;
+  playerBox, box: TBox;
+  reach: Int32;
+begin
+  if (cluster = []) or (dots = []) then
+    Exit(False);
+
+  Result := False;
+  playerBox := MainScreen.GetPlayerBox();
+  reach := Max(playerBox.Width(), playerBox.Height());
+  box := cluster.Bounds().Expand(reach);
+  for dot in dots do
+    if box.Contains(Self.NPCDotOnMainScreen(dot)) then
+      Exit(True);
+end;
+
+function TRSRandomEvents.ClusterMeetsSize(cluster: TPointArray): Boolean;
+var
+  box: TBox;
+  minWidth, minHeight: Int32;
+begin
+  if cluster = [] then
+    Exit(False);
+
+  box := cluster.Bounds();
+  minWidth := MainScreen.NormalizeDistance(RANDOM_NPC_MIN_WIDTH);
+  minHeight := MainScreen.NormalizeDistance(RANDOM_NPC_MIN_HEIGHT);
+  Result := (Length(cluster) > RANDOM_NPC_MIN_PIXELS) and
+            (box.Width() >= minWidth) and
+            (box.Height() >= minHeight);
+end;
+
+function TRSRandomEvents.KeepEventClusters(var atpa: T2DPointArray; dots: TPointArray): Boolean;
 var
   i: Int32;
-  box: TBox;
+  onDot, sized: T2DPointArray;
 begin
-  atpa.FilterSize(RANDOM_NPC_MIN_PIXELS, EComparator.__GT__);
-  for i := High(atpa) downto 0 do
+  for i := 0 to High(atpa) do
   begin
-    box := atpa[i].Bounds();
-    if (box.Width() < RANDOM_NPC_MIN_WIDTH) or (box.Height() < RANDOM_NPC_MIN_HEIGHT) then
-      Delete(atpa, i, 1);
+    if Self.ClusterOnNPCDot(atpa[i], dots) then
+      onDot += atpa[i]
+    else if Self.ClusterMeetsSize(atpa[i]) then
+      sized += atpa[i];
   end;
 
-  if atpa <> [] then
-    atpa.SortByArea(False);
+  if onDot <> [] then
+    onDot := onDot.SortFrom(MainScreen.GetPlayerBox().Center());
+  if sized <> [] then
+    sized := sized.SortFrom(MainScreen.GetPlayerBox().Center());
+
+  atpa := onDot;
+  for i := 0 to High(sized) do
+    atpa += sized[i];
 
   Result := atpa <> [];
 end;
@@ -224,10 +269,8 @@ begin
 
   scan := Self.EventScanBox();
   atpa := MainScreen.FindObject(npc.Finder, scan);
-  if not Self.KeepEventClusters(atpa) then
+  if not Self.KeepEventClusters(atpa, dots) then
     Exit(False);
-
-  atpa := atpa.SortFrom(MainScreen.GetPlayerBox().Center());
 
   dists := '';
   for p in dots do
