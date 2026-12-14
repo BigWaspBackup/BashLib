@@ -1,3 +1,12 @@
+## [8.8.20](https://github.com/BigWaspBackup/BashLib/compare/v8.8.19...v8.8.20) (2026-12-14)
+
+
+### Bug Fixes
+
+* Improvements to random event handler, more NPC asset dump fixes ([2c92ac2](https://github.com/BigWaspBackup/BashLib/commit/2c92ac20a4fa4533e891e05b5b7e5775b6024d32))
+
+
+
 ## [8.8.19](https://github.com/BigWaspBackup/BashLib/compare/v8.8.18...v8.8.19) (2026-12-07)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Faladors teleport coord updated ([a8ba0e3](https://github.com/BigWaspBackup/BashLib/commit/a8ba0e3413abe5ff3c63a42da084eb57ee68045f))
-
-
-
-## [8.8.15](https://github.com/BigWaspBackup/BashLib/compare/v8.8.14...v8.8.15) (2026-12-02)
-
-
-### Bug Fixes
-
-* Fixed bug with using best log on birdhouse runs in some scripts. ([cb7bcf1](https://github.com/BigWaspBackup/BashLib/commit/cb7bcf1c9c0634387ca3d3419eeadd1d7e70a703))
 
 
 
