@@ -1,3 +1,12 @@
+## [8.8.21](https://github.com/BigWaspBackup/BashLib/compare/v8.8.20...v8.8.21) (2026-12-16)
+
+
+### Bug Fixes
+
+* Improvements to interacting with some bankers ([dc25378](https://github.com/BigWaspBackup/BashLib/commit/dc25378cf7ef4a5586fd3b261a5781b356b044f4))
+
+
+
 ## [8.8.20](https://github.com/BigWaspBackup/BashLib/compare/v8.8.19...v8.8.20) (2026-12-14)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixes for some bank chest locations not opening ([f91261f](https://github.com/BigWaspBackup/BashLib/commit/f91261f214e6855cb6a3aaccd1382245aa8a9634))
-
-
-
-## [8.8.16](https://github.com/BigWaspBackup/BashLib/compare/v8.8.15...v8.8.16) (2026-12-02)
-
-
-### Bug Fixes
-
-* Faladors teleport coord updated ([a8ba0e3](https://github.com/BigWaspBackup/BashLib/commit/a8ba0e3413abe5ff3c63a42da084eb57ee68045f))
 
 
 
