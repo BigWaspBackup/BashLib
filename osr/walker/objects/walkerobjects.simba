@@ -2149,7 +2149,7 @@ begin
     RSInterface.Close();
   end;
 
-  Result := rsObject.Click() or (MainScreen.IsUpText('Banker') and ChooseOption.Select(['Bank B', 'Bank E']));
+  Result := rsObject.Click() or (MainScreen.IsUpText('Banker') and ChooseOption.Select(['Bank B', 'Bank E', 'Bank']));
 
   if not Result then Exit;
 
@@ -2173,7 +2173,7 @@ begin
     RSInterface.Close();
   end;
 
-  Result := rsObject.WalkClick() or (MainScreen.IsUpText('Banker') and ChooseOption.Select(['Bank B', 'Bank E']));
+  Result := rsObject.WalkClick() or (MainScreen.IsUpText('Banker') and ChooseOption.Select(['Bank B', 'Bank E', 'Bank']));
 
   if not Result then Exit;
 
@@ -2197,7 +2197,7 @@ begin
     RSInterface.Close();
   end;
 
-  Result := rsNPC.SelectOption(['Bank B', 'Bank E']) or (MainScreen.IsUpText('Bank') and ChooseOption.Select(['Bank B', 'Bank E']));
+  Result := rsNPC.SelectOption(['Bank B', 'Bank E', 'Bank']) or (MainScreen.IsUpText('Bank') and ChooseOption.Select(['Bank B', 'Bank E', 'Bank']));
 
   if not Result then Exit;
 
@@ -2222,7 +2222,7 @@ begin
     RSInterface.Close();
   end;
 
-  Result := rsNPC.WalkSelectOption(['Bank B', 'Bank E']) or (MainScreen.IsUpText('Bank') and ChooseOption.Select(['Bank B', 'Bank E']));
+  Result := rsNPC.WalkSelectOption(['Bank B', 'Bank E', 'Bank']) or (MainScreen.IsUpText('Bank') and ChooseOption.Select(['Bank B', 'Bank E', 'Bank']));
 
   if not Result then Exit;
 
