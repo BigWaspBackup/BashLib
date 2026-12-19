@@ -1,3 +1,12 @@
+## [8.8.22](https://github.com/BigWaspBackup/BashLib/compare/v8.8.21...v8.8.22) (2026-12-19)
+
+
+### Bug Fixes
+
+* Remove a exception crash ([f2cfe14](https://github.com/BigWaspBackup/BashLib/commit/f2cfe14ae3d308a59569643e1f9d1cd86999e498))
+
+
+
 ## [8.8.21](https://github.com/BigWaspBackup/BashLib/compare/v8.8.20...v8.8.21) (2026-12-16)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixes for teleport locations ([2bb1690](https://github.com/BigWaspBackup/BashLib/commit/2bb1690b5a3703e0ef6135021f00952ec9f81af4))
-
-
-
-## [8.8.17](https://github.com/BigWaspBackup/BashLib/compare/v8.8.16...v8.8.17) (2026-12-02)
-
-
-### Bug Fixes
-
-* Fixes for some bank chest locations not opening ([f91261f](https://github.com/BigWaspBackup/BashLib/commit/f91261f214e6855cb6a3aaccd1382245aa8a9634))
 
 
 
