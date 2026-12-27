@@ -1,3 +1,12 @@
+## [8.8.23](https://github.com/BigWaspBackup/BashLib/compare/v8.8.22...v8.8.23) (2026-12-27)
+
+
+### Bug Fixes
+
+* Added support for mounted Xerics Talisman navigation, Minor fixes to minimap rotation ([993f65a](https://github.com/BigWaspBackup/BashLib/commit/993f65a008e7ade0c2949a1eef2a6ff2dc7172bf))
+
+
+
 ## [8.8.22](https://github.com/BigWaspBackup/BashLib/compare/v8.8.21...v8.8.22) (2026-12-19)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Fixes for Xerics Talisment landing location, Birdhouse Runner improvements. ([bc44807](https://github.com/BigWaspBackup/BashLib/commit/bc44807e35d919d17537fb7d426d648f4b7c9d48))
-
-
-
-## [8.8.18](https://github.com/BigWaspBackup/BashLib/compare/v8.8.17...v8.8.18) (2026-12-02)
-
-
-### Bug Fixes
-
-* Fixes for teleport locations ([2bb1690](https://github.com/BigWaspBackup/BashLib/commit/2bb1690b5a3703e0ef6135021f00952ec9f81af4))
 
 
 
