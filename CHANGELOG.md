@@ -1,3 +1,12 @@
+## [8.8.24](https://github.com/BigWaspBackup/BashLib/compare/v8.8.23...v8.8.24) (2026-12-27)
+
+
+### Bug Fixes
+
+* Added support for mounted xerics talisman ([247d921](https://github.com/BigWaspBackup/BashLib/commit/247d9218cf73deabcb7513ece628040122be3ef9))
+
+
+
 ## [8.8.23](https://github.com/BigWaspBackup/BashLib/compare/v8.8.22...v8.8.23) (2026-12-27)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Improvements to random event handler, more NPC asset dump fixes ([2c92ac2](https://github.com/BigWaspBackup/BashLib/commit/2c92ac20a4fa4533e891e05b5b7e5775b6024d32))
-
-
-
-## [8.8.19](https://github.com/BigWaspBackup/BashLib/compare/v8.8.18...v8.8.19) (2026-12-07)
-
-
-### Bug Fixes
-
-* Fixes for Xerics Talisment landing location, Birdhouse Runner improvements. ([bc44807](https://github.com/BigWaspBackup/BashLib/commit/bc44807e35d919d17537fb7d426d648f4b7c9d48))
 
 
 
