@@ -23,7 +23,10 @@ type
 
 const
   BASH_HOST_START_LOCATIONS: TStringArray = [
-    'Grand Exchange'
+    'Grand Exchange',
+    'Varrock',
+    'Falador',
+    'Ardougne'
   ];
 
   BASH_FARM_HERB_SEEDS: TStringArray = [

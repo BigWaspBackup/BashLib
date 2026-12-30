@@ -705,10 +705,8 @@ begin
   cb.CheckBox.SetOnChange(@Self.OnActivityCheckChange);
 
   Self.AddCombo(Self.ActivitiesSection, lcb, 'lcb_bash_start_loc', 'Location',
-    24, 270, BASH_HOST_START_LOCATIONS, 0);
-  lcb.SetTooltip('Grand Exchange is the only starting location right now.');
-  lcb.SetEnabled(False);
-  lcb.ComboBox.SetEnabled(False);
+    24, 270, BASH_HOST_START_LOCATIONS, BASHFarmConfig.StartingLocationIdx);
+  lcb.SetTooltip('Bank used at the start of each run, and the city the script returns to afterwards.');
 end;
 
 procedure TBASHFarmGUI.BuildBirdhouseSection();
@@ -1080,7 +1078,7 @@ begin
   {$IFDEF BASH_FARM_WITH_BIRDHOUSE}
   Self.SetNamedCheck('cb_bash_enable_patches', BASHFarmConfig.EnablePatches);
   Self.SetNamedCheck('cb_bash_enable_birdhouse', BASHFarmConfig.EnableBirdhouse);
-  Self.SetNamedCombo('lcb_bash_start_loc', 0);
+  Self.SetNamedCombo('lcb_bash_start_loc', BASHFarmConfig.StartingLocationIdx);
   Self.SetNamedCombo('lcb_bash_bh_log', BASHBirdHouseConfig.LogTypeIdx);
   Self.SetNamedCombo('lcb_bash_bh_seed', BASHBirdHouseConfig.SeedIdx);
   Self.SetNamedCheck('cb_bash_bh_bestlog', BASHBirdHouseConfig.UseBestLog);
