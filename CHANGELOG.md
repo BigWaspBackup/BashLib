@@ -1,3 +1,12 @@
+## [8.8.25](https://github.com/BigWaspBackup/BashLib/compare/v8.8.24...v8.8.25) (2026-12-30)
+
+
+### Bug Fixes
+
+* Xerics Talisman improvements ([e981e64](https://github.com/BigWaspBackup/BashLib/commit/e981e641880e0b4e1e0804bf0d0803636cc5ee28))
+
+
+
 ## [8.8.24](https://github.com/BigWaspBackup/BashLib/compare/v8.8.23...v8.8.24) (2026-12-27)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Improvements to interacting with some bankers ([dc25378](https://github.com/BigWaspBackup/BashLib/commit/dc25378cf7ef4a5586fd3b261a5781b356b044f4))
-
-
-
-## [8.8.20](https://github.com/BigWaspBackup/BashLib/compare/v8.8.19...v8.8.20) (2026-12-14)
-
-
-### Bug Fixes
-
-* Improvements to random event handler, more NPC asset dump fixes ([2c92ac2](https://github.com/BigWaspBackup/BashLib/commit/2c92ac20a4fa4533e891e05b5b7e5775b6024d32))
 
 
 
