@@ -43,13 +43,13 @@ end;
 
 procedure TLLMClient.SetServiceFromName(name: String);
 begin
-  case LowerCase(name) of
+  case LowerCase(Trim(name)) of
     'local', 'ollama': Self.Service := ELLMService.llmLocal;
     'deepseek': Self.Service := ELLMService.llmDeepSeek;
     'chatgpt', 'openai': Self.Service := ELLMService.llmOpenAI;
     'groq': Self.Service := ELLMService.llmGroq;
     'mistral': Self.Service := ELLMService.llmMistral;
-    'openrouter': Self.Service := ELLMService.llmOpenRouter;
+    'openrouter', 'open router': Self.Service := ELLMService.llmOpenRouter;
   else
     Self.Service := ELLMService.llmGemini;
   end;
@@ -72,8 +72,8 @@ end;
 
 function TLLMClient.ResolveModel(): String;
 begin
-  if Self.Model <> '' then
-    Result := Self.Model
+  if Trim(Self.Model) <> '' then
+    Result := Trim(Self.Model)
   else
     Result := Self.DefaultModel();
 end;
@@ -102,34 +102,32 @@ begin
 end;
 
 procedure TLLMClient.ApplyHeaders();
+var
+  key: String;
 begin
   if not Self.Client.IsSetup then
     Exit;
 
+  key := Trim(Self.APIKey);
   SetHTTPHeader(Self.Client.Client, 'Content-Type', 'application/json');
 
   case Self.Service of
     ELLMService.llmGemini:
-      begin
-        if Self.APIKey <> '' then
-          SetHTTPHeader(Self.Client.Client, 'x-goog-api-key', Self.APIKey);
-      end;
+      if key <> '' then
+        SetHTTPHeader(Self.Client.Client, 'x-goog-api-key', key);
     ELLMService.llmOpenRouter:
       begin
-        if Self.APIKey <> '' then
-          SetHTTPHeader(Self.Client.Client, 'Authorization', 'Bearer ' + Self.APIKey);
+        if key <> '' then
+          SetHTTPHeader(Self.Client.Client, 'Authorization', 'Bearer ' + key);
         SetHTTPHeader(Self.Client.Client, 'HTTP-Referer', 'https://bashscripts.shop');
         SetHTTPHeader(Self.Client.Client, 'X-Title', 'BASH');
       end;
     ELLMService.llmLocal:
       begin
-        // Local Ollama typically needs no auth
       end;
   else
-    begin
-      if Self.APIKey <> '' then
-        SetHTTPHeader(Self.Client.Client, 'Authorization', 'Bearer ' + Self.APIKey);
-    end;
+    if key <> '' then
+      SetHTTPHeader(Self.Client.Client, 'Authorization', 'Bearer ' + key);
   end;
 end;
 
@@ -182,8 +180,8 @@ end;
 procedure TLLMClient.Configure(service: ELLMService; apiKey: String; model: String = ''; systemMessage: String = '');
 begin
   Self.Service := service;
-  Self.APIKey := apiKey;
-  Self.Model := model;
+  Self.APIKey := Trim(apiKey);
+  Self.Model := Trim(model);
   if systemMessage <> '' then
     Self.SystemMessage := systemMessage;
   if not Self.IsSetup then
@@ -198,9 +196,28 @@ begin
   Self.Configure(Self.Service, apiKey, model, systemMessage);
 end;
 
+function TLLMClient.SanitizeFileKey(user: String): String;
+var
+  i: Integer;
+begin
+  Result := LowerCase(Trim(user));
+  for i := 1 to Length(Result) do
+    if Result[i] in ['\', '/', ':', '*', '?', '"', '<', '>', '|'] then
+      Result[i] := '_';
+  if Result = '' then
+    Result := 'default';
+end;
+
 function TLLMClient.MemoryFile(user: String): String;
 begin
-  Result := Self.MemoryPath + DirectorySeparator + LowerCase(user.Trim()) + '.json';
+  Result := Self.MemoryPath + DirectorySeparator + Self.SanitizeFileKey(user) + '.json';
+end;
+
+function TLLMClient.MakeRoleMessage(role, content: String): TJSONObject;
+begin
+  Result.Init();
+  Result.Put('role', role);
+  Result.Put('content', content.Trim());
 end;
 
 function TLLMClient.LoadMemory(user: String): TJSONArray;
@@ -210,6 +227,7 @@ var
   messages: TJSONArray;
   msg: TJSONObject;
   i: Integer;
+  rootInit: Boolean;
 begin
   Result.Init();
   if not Self.Memory then
@@ -219,12 +237,14 @@ begin
   if not FileExists(path) then
     Exit;
 
+  rootInit := False;
   try
     content := ReadFileContents(path);
-    if content = '' then
+    if Trim(content) = '' then
       Exit;
 
     root.Init(content);
+    rootInit := True;
     if root.has('messages') then
     begin
       messages := root.getJSONArray('messages');
@@ -235,10 +255,12 @@ begin
           Result.Put(Self.MakeRoleMessage(msg.getString('role'), msg.getString('content')));
       end;
     end;
-    root.Free();
   except
     Result.Free();
     Result.Init();
+  finally
+    if rootInit then
+      root.Free();
   end;
 end;
 
@@ -270,28 +292,22 @@ begin
   root.Put('messages', trimmed);
 
   try
+    ForceDirectories(Self.MemoryPath);
     WriteFileContents(path, root.ToString(0), False);
   except
     WriteLn('[LLMClient] Failed to save chat memory: ' + path);
+  finally
+    root.Free();
   end;
-
-  root.Free();
-end;
-
-function TLLMClient.MakeRoleMessage(role, content: String): TJSONObject;
-begin
-  Result.Init();
-  Result.Put('role', role);
-  Result.Put('content', content.Trim());
 end;
 
 function TLLMClient.BuildSystemPrompt(user: String): String;
 begin
-  Result := Self.SystemMessage +
-            ' Your messages should never exceed ' + IntToStr(Self.MaxCharacters) +
-            ' characters. Be concise.' +
-            ' The user you are talking to is "' + user +
-            '". Avoid referring to them by name unless natural.';
+  Result := Self.SystemMessage;
+  if Self.MaxCharacters > 0 then
+    Result := Result + ' Keep replies under ' + IntToStr(Self.MaxCharacters) + ' characters.';
+  if Trim(user) <> '' then
+    Result := Result + ' You are talking to "' + Trim(user) + '". Avoid using their name unless natural.';
 end;
 
 function TLLMClient.BuildOpenAIPayload(user, message: String; history: TJSONArray): TJSONObject;
@@ -311,7 +327,7 @@ begin
     histMsg := history.getJSONObject(i);
     role := histMsg.getString('role');
     content := histMsg.getString('content');
-    if (role = 'user') or (role = 'assistant') then
+    if ((role = 'user') or (role = 'assistant')) and (content <> '') then
       messages.Put(Self.MakeRoleMessage(role, content));
   end;
 
@@ -347,6 +363,9 @@ begin
     histMsg := history.getJSONObject(i);
     role := histMsg.getString('role');
     content := histMsg.getString('content');
+    if content = '' then
+      Continue;
+
     if role = 'assistant' then
       geminiRole := 'model'
     else if role = 'user' then
@@ -379,7 +398,6 @@ end;
 
 function TLLMClient.BuildLocalPayload(user, message: String; history: TJSONArray): TJSONObject;
 begin
-  // Ollama /api/chat uses the same messages array shape as OpenAI chat
   Result := Self.BuildOpenAIPayload(user, message, history);
 end;
 
@@ -387,10 +405,13 @@ function TLLMClient.ParseOpenAIResponse(jsonResponse: String): String;
 var
   root, choice, messageObj: TJSONObject;
   choices: TJSONArray;
+  rootInit: Boolean;
 begin
   Result := '';
+  rootInit := False;
   try
     root.Init(jsonResponse);
+    rootInit := True;
     if root.has('choices') then
     begin
       choices := root.getJSONArray('choices');
@@ -400,22 +421,22 @@ begin
         if choice.has('message') then
         begin
           messageObj := choice.getJSONObject('message');
-          if messageObj.has('content') then
+          if messageObj.has('content') and (not messageObj.isNull('content')) then
             Result := messageObj.getString('content').Trim();
         end;
       end;
     end
     else if root.has('message') then
     begin
-      // Ollama style
       messageObj := root.getJSONObject('message');
-      if messageObj.has('content') then
+      if messageObj.has('content') and (not messageObj.isNull('content')) then
         Result := messageObj.getString('content').Trim();
     end;
   except
     Result := '';
   finally
-    root.Free();
+    if rootInit then
+      root.Free();
   end;
 end;
 
@@ -423,10 +444,15 @@ function TLLMClient.ParseGeminiResponse(jsonResponse: String): String;
 var
   root, candidate, content, part: TJSONObject;
   candidates, parts: TJSONArray;
+  i: Integer;
+  rootInit, isThought: Boolean;
+  partText: String;
 begin
   Result := '';
+  rootInit := False;
   try
     root.Init(jsonResponse);
+    rootInit := True;
     if not root.has('candidates') then
       Exit;
     candidates := root.getJSONArray('candidates');
@@ -439,15 +465,26 @@ begin
     if not content.has('parts') then
       Exit;
     parts := content.getJSONArray('parts');
-    if parts.Length() = 0 then
-      Exit;
-    part := parts.getJSONObject(0);
-    if part.has('text') then
-      Result := part.getString('text').Trim();
+    for i := 0 to parts.Length() - 1 do
+    begin
+      part := parts.getJSONObject(i);
+      isThought := False;
+      if part.has('thought') and (not part.isNull('thought')) then
+        isThought := part.getBoolean('thought');
+      if isThought then
+        Continue;
+      if part.has('text') and (not part.isNull('text')) then
+      begin
+        partText := part.getString('text').Trim();
+        if partText <> '' then
+          Exit(partText);
+      end;
+    end;
   except
     Result := '';
   finally
-    root.Free();
+    if rootInit then
+      root.Free();
   end;
 end;
 
@@ -460,13 +497,17 @@ begin
   end;
 end;
 
+function TLLMClient.IsRetryableHTTP(code: Integer): Boolean;
+begin
+  Result := (code = 0) or (code = 408) or (code = 429) or (code >= 500);
+end;
+
 function TLLMClient.Chat(user, message: String): String;
 var
   history: TJSONArray;
   payload: TJSONObject;
   request, response: String;
   attempt: Integer;
-  memUser, memAssistant: TJSONObject;
 begin
   Result := '';
   Self.LastError := '';
@@ -481,7 +522,7 @@ begin
     Exit;
   end;
 
-  if (Self.Service <> ELLMService.llmLocal) and (Self.APIKey = '') then
+  if (Self.Service <> ELLMService.llmLocal) and (Trim(Self.APIKey) = '') then
   begin
     Self.LastError := 'API key is empty';
     Exit;
@@ -493,6 +534,7 @@ begin
     Exit;
 
   history := Self.LoadMemory(user);
+  payload := nil;
 
   try
     case Self.Service of
@@ -509,23 +551,45 @@ begin
     for attempt := 1 to Self.MaxAttempts do
     begin
       Self.EnsureClient();
-      response := Self.Client.POST('', request, False, False);
-      Self.LastHTTPCode := Self.Client.GetHTTPCode();
+      response := '';
+      try
+        response := Self.Client.POST('', request, False, False);
+        Self.LastHTTPCode := Self.Client.GetHTTPCode();
+      except
+        Self.LastHTTPCode := 0;
+        Self.LastError := 'HTTP request exception: ' + GetExceptionMessage();
+        if attempt < Self.MaxAttempts then
+        begin
+          Wait(400 * attempt);
+          Continue;
+        end;
+        Break;
+      end;
 
       if Self.DebugMode then
         WriteLn('[LLMClient] Attempt ' + IntToStr(attempt) + ' HTTP ' + IntToStr(Self.LastHTTPCode));
 
       if Self.LastHTTPCode <> 200 then
       begin
-        Self.LastError := 'HTTP ' + IntToStr(Self.LastHTTPCode) + ': ' + response;
-        Continue;
+        Self.LastError := 'HTTP ' + IntToStr(Self.LastHTTPCode) + ': ' + Copy(Trim(response), 1, 240);
+        if (attempt < Self.MaxAttempts) and Self.IsRetryableHTTP(Self.LastHTTPCode) then
+        begin
+          Wait(400 * attempt);
+          Continue;
+        end;
+        Break;
       end;
 
       Result := Self.ParseResponse(response);
       if Result = '' then
       begin
         Self.LastError := 'Failed to parse LLM response';
-        Continue;
+        if attempt < Self.MaxAttempts then
+        begin
+          Wait(300 * attempt);
+          Continue;
+        end;
+        Break;
       end;
 
       if (Self.MaxCharacters > 0) and (Length(Result) > Self.MaxCharacters) then
@@ -536,14 +600,13 @@ begin
 
     if (Result <> '') and Self.Memory then
     begin
-      memUser := Self.MakeRoleMessage('user', message);
-      memAssistant := Self.MakeRoleMessage('assistant', Result);
-      history.Put(memUser);
-      history.Put(memAssistant);
+      history.Put(Self.MakeRoleMessage('user', message));
+      history.Put(Self.MakeRoleMessage('assistant', Result));
       Self.SaveMemory(user, history);
     end;
   finally
-    payload.Free();
+    if payload <> nil then
+      payload.Free();
     history.Free();
   end;
 end;
@@ -552,10 +615,13 @@ function TLLMClient.TestConnection(): Boolean;
 var
   reply: String;
   prevMemory: Boolean;
+  prevAttempts: Integer;
 begin
   Result := False;
   prevMemory := Self.Memory;
+  prevAttempts := Self.MaxAttempts;
   Self.Memory := False;
+  Self.MaxAttempts := 2;
 
   try
     reply := Self.Chat('test', 'Respond with exactly: OK');
@@ -566,6 +632,6 @@ begin
       WriteLn('[LLMClient] API test FAILED: ' + Self.LastError);
   finally
     Self.Memory := prevMemory;
+    Self.MaxAttempts := prevAttempts;
   end;
 end;
-
