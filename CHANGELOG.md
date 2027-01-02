@@ -1,3 +1,12 @@
+## [8.8.26](https://github.com/BigWaspBackup/BashLib/compare/v8.8.25...v8.8.26) (2027-01-02)
+
+
+### Bug Fixes
+
+* **aichat:** refactor AI chat and LLM client, fix chat reading and DoAntiban gating, remove comments and script activity ([ce75d5a](https://github.com/BigWaspBackup/BashLib/commit/ce75d5a884d2a558a4c78ce3fe86878e6c6e13a0))
+
+
+
 ## [8.8.25](https://github.com/BigWaspBackup/BashLib/compare/v8.8.24...v8.8.25) (2026-12-30)
 
 
@@ -31,15 +40,6 @@
 ### Bug Fixes
 
 * Remove a exception crash ([f2cfe14](https://github.com/BigWaspBackup/BashLib/commit/f2cfe14ae3d308a59569643e1f9d1cd86999e498))
-
-
-
-## [8.8.21](https://github.com/BigWaspBackup/BashLib/compare/v8.8.20...v8.8.21) (2026-12-16)
-
-
-### Bug Fixes
-
-* Improvements to interacting with some bankers ([dc25378](https://github.com/BigWaspBackup/BashLib/commit/dc25378cf7ef4a5586fd3b261a5781b356b044f4))
 
 
 
